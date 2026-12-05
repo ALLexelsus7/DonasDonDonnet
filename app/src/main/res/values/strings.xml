@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Donas Don Donnet</string>
 
     <!-- Bottom navigation: Customer -->
@@ -34,4 +34,104 @@
     <string name="action_open_tracking">Ver rastreo de ejemplo</string>
     <string name="action_open_promotions">Abrir promociones</string>
     <string name="action_sign_out">Volver al acceso</string>
+    <string name="action_back">Regresar</string>
+    <string name="action_close">Cerrar</string>
+
+    <!-- Notification channels & messages -->
+    <string name="notification_channel_order_status_name">Estados de pedido</string>
+    <string name="notification_channel_order_status_desc">Actualizaciones en tiempo real del estado de tus donas</string>
+    <string name="notification_channel_pickup_name">Recordatorios de recolección</string>
+    <string name="notification_channel_pickup_desc">Avisos programados para recoger tu pedido recién horneado</string>
+    <string name="notification_channel_promotions_name">Promociones Donas Don Donnet</string>
+    <string name="notification_channel_promotions_desc">Ofertas especiales y sabores de temporada</string>
+    <string name="notification_order_title">Pedido %1$s</string>
+    <string name="notification_order_pending">Recibimos tu pedido %1$s. ¡En breve comenzamos a prepararlo!</string>
+    <string name="notification_order_baking">Tu pedido %1$s se está horneando con glaseado fresco.</string>
+    <string name="notification_order_ready">Tu pedido %1$s está listo para recoger en sucursal.</string>
+    <string name="notification_order_on_the_way">Tu pedido %1$s va en camino hacia tu ubicación.</string>
+    <string name="notification_order_delivered">¡Tu pedido %1$s fue entregado! Que disfrutes tus donas.</string>
+    <string name="notification_order_cancelled">Tu pedido %1$s ha sido cancelado.</string>
+    <string name="notification_pickup_title">¡Tus donas están listas!</string>
+    <string name="notification_pickup_body">Es momento de recoger tu pedido %1$s recién horneado en Donas Don Donnet.</string>
+    <string name="notification_geofence_title">¡Ya casi llega tu pedido!</string>
+    <string name="notification_geofence_body">El repartidor de tu pedido %1$s se encuentra muy cerca de ti.</string>
+
+    <!-- Don Club (Loyalty) -->
+    <string name="loyalty_balance_label">SALDO DISPONIBLE</string>
+    <string name="loyalty_points_format">%1$s pts</string>
+    <string name="loyalty_points_remaining">Te faltan %1$s pts para desbloquear Shake to Surprise</string>
+    <string name="loyalty_shake_unlocked">¡Meta alcanzada! Agita tu teléfono para ganar una sorpresa</string>
+    <string name="loyalty_goal_label">Meta: 5,000 pts</string>
+    <string name="loyalty_kpi_coupons">Cupones</string>
+    <string name="loyalty_kpi_multiplier">Multiplicador</string>
+    <string name="loyalty_kpi_tier">Nivel</string>
+    <string name="loyalty_tier_bronze">Bronce</string>
+    <string name="loyalty_tier_silver">Plata</string>
+    <string name="loyalty_tier_gold">Oro</string>
+    <string name="loyalty_shake_card_title">Shake to Surprise</string>
+    <string name="loyalty_shake_card_ready">Agita tu dispositivo ahora para obtener un cupón sorpresa exclusivo.</string>
+    <string name="loyalty_shake_card_locked">Acumula 5,000 puntos comprando en tienda para activar la sorpresa al agitar.</string>
+    <string name="loyalty_shake_test_action">Simular sacudida</string>
+    <string name="loyalty_section_eyebrow">PARA TI</string>
+    <string name="loyalty_section_rewards_title">Canjea algo delicioso</string>
+    <string name="loyalty_redeem_button">Canjear</string>
+    <string name="loyalty_section_coupons_title">Tus cupones activos</string>
+    <string name="loyalty_coupon_discount">%1$d%% de descuento</string>
+    <string name="loyalty_coupon_code">Código QR: %1$s</string>
+    <string name="loyalty_empty_coupons">Aún no tienes cupones activos.</string>
+    <string name="loyalty_footer_title">Gana puntos con cada mordida</string>
+    <string name="loyalty_footer_subtitle">Recibe 10 puntos por cada $1 MXN en tus compras y canjéalos por donas gratis.</string>
+    <string name="loyalty_dialog_shake_title">¡Sorpresa desbloqueada!</string>
+    <string name="loyalty_dialog_shake_body">Ganaste un cupón de %1$d%% de descuento con código %2$s. Ya está guardado en tus cupones.</string>
+    <string name="loyalty_redeem_success">¡Canjeaste %1$s con éxito!</string>
+    <string name="loyalty_profile_cd">Abrir perfil y tema</string>
+
+    <!-- Order Tracking (OpenStreetMap) -->
+    <string name="tracking_order_title">Pedido %1$s</string>
+    <string name="tracking_help_action">Ayuda</string>
+    <string name="tracking_eta_label">Entrega estimada</string>
+    <string name="tracking_eta_minutes">~%1$d min</string>
+    <string name="tracking_eta_arrived">Pedido entregado</string>
+    <string name="tracking_distance_format">Distancia: %1$.1f km</string>
+    <string name="tracking_map_branch_title">Donas Don Donnet (Sucursal)</string>
+    <string name="tracking_map_destination_title">Punto de entrega</string>
+    <string name="tracking_map_courier_title">Repartidor en ruta</string>
+    <string name="tracking_map_user_title">Tu ubicación actual</string>
+    <string name="tracking_location_permission_hint">Activa tu ubicación para verte en el mapa junto con la ruta.</string>
+    <string name="tracking_grant_location">Activar ubicación</string>
+    <string name="tracking_courier_role">Tu repartidor</string>
+    <string name="tracking_courier_name">Mariana va contigo</string>
+    <string name="tracking_courier_rating">4.9 ★ · En camino</string>
+    <string name="tracking_geofence_near">¡El repartidor está a menos de 200 m de tu ubicación!</string>
+    <string name="tracking_timeline_title">Estado de tu pedido</string>
+    <string name="tracking_step_pending">Pedido recibido</string>
+    <string name="tracking_step_baking">Horneando</string>
+    <string name="tracking_step_on_the_way">Listo / En camino</string>
+    <string name="tracking_step_delivered">Entregado</string>
+    <string name="tracking_step_pending_hint">Confirmado en sucursal</string>
+    <string name="tracking_step_completed_at">Actualizado %1$s</string>
+    <string name="tracking_step_upcoming">Próximamente</string>
+    <string name="tracking_reminder_button">Recordatorio (10s)</string>
+    <string name="tracking_notify_status_button">Probar estado</string>
+    <string name="tracking_reminder_scheduled">Recordatorio programado para dentro de 10 segundos.</string>
+    <string name="tracking_notification_sent">Notificación enviada para el estado actual.</string>
+    <string name="tracking_notification_permission_denied">Activa el permiso de notificaciones para recibir alertas.</string>
+    <string name="tracking_help_message">¿Necesitas ayuda? Escríbenos desde sucursal Colomos o revisa el estado en vivo.</string>
+
+    <!-- Customer Profile & Adaptive Theme -->
+    <string name="profile_greeting_name">Valeria López</string>
+    <string name="profile_greeting_email">valeria@donasdondonnet.mx</string>
+    <string name="profile_theme_section_title">Apariencia y sensor de luz</string>
+    <string name="profile_theme_section_subtitle">Elige tema claro, oscuro o automático según la luz ambiental (Lux).</string>
+    <string name="profile_theme_light">Claro</string>
+    <string name="profile_theme_dark">Oscuro</string>
+    <string name="profile_theme_auto_lux">Auto (Lux)</string>
+    <string name="profile_lux_reading">Lectura actual: %1$.1f lx (%2$s)</string>
+    <string name="profile_lux_dark_env">Ambiente oscuro</string>
+    <string name="profile_lux_light_env">Ambiente iluminado</string>
+    <string name="profile_lux_unavailable">Sensor de luz no disponible en este dispositivo.</string>
+    <string name="profile_lux_waiting">Esperando lectura del sensor de luz…</string>
+    <string name="profile_recent_orders_title">Pedidos recientes</string>
+    <string name="profile_track_order_action">Rastrear</string>
+    <string name="profile_sign_out_action">Cerrar sesión</string>
 </resources>

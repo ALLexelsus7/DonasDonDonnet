@@ -73,6 +73,11 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
+    // Maps (OpenStreetMap), Location & Scheduled Work
+    implementation(libs.osmdroid.android)
+    implementation(libs.play.services.location)
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Testing & Tooling
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
