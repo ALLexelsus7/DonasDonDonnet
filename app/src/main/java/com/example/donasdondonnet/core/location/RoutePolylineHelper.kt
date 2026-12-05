@@ -28,9 +28,10 @@ object RoutePolylineHelper {
         destination: LatLngPoint,
         status: OrderStatus,
         branch: LatLngPoint = DEFAULT_BRANCH_LOCATION,
+        progressOverride: Double? = null,
     ): RouteSummary {
         val polyline = buildPolylinePoints(branch, destination)
-        val progress = when (status) {
+        val progress = progressOverride?.coerceIn(0.0, 1.0) ?: when (status) {
             OrderStatus.PENDING -> 0.0
             OrderStatus.BAKING -> 0.08
             OrderStatus.READY -> 0.25
@@ -40,11 +41,13 @@ object RoutePolylineHelper {
         }
         val courier = pointAlongPolyline(polyline, progress)
         val totalDistanceKm = calculateDistanceKm(branch, destination)
-        val remainingKm = (totalDistanceKm * (1.0 - progress)).coerceAtLeast(0.0)
-        // Average urban courier speed ~18 km/h + base prep margin
-        val etaMinutes = when (status) {
-            OrderStatus.DELIVERED, OrderStatus.CANCELLED -> 0
-            else -> ((remainingKm / 18.0) * 60.0).roundToInt().coerceAtLeast(3)
+        val remainingKm = calculateDistanceKm(courier, destination).coerceAtLeast(0.0)
+        // Average urban courier speed ~18 km/h
+        val etaMinutes = when {
+            status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED -> 0
+            progressOverride != null && progress >= 0.98 -> 0
+            progressOverride != null -> ((remainingKm / 18.0) * 60.0).roundToInt().coerceAtLeast(1)
+            else -> ((totalDistanceKm * (1.0 - progress) / 18.0) * 60.0).roundToInt().coerceAtLeast(3)
         }
 
         return RouteSummary(
@@ -52,7 +55,7 @@ object RoutePolylineHelper {
             destinationLocation = destination,
             courierLocation = courier,
             polylinePoints = polyline,
-            distanceKm = totalDistanceKm,
+            distanceKm = if (progressOverride != null) remainingKm else totalDistanceKm,
             estimatedMinutes = etaMinutes,
         )
     }
