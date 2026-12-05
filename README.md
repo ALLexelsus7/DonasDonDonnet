@@ -53,13 +53,32 @@ Cada carpeta incluye su propio `README.md` indicando qué archivos corresponden 
 
 ---
 
+## 💻 Requisitos del Entorno
+
+Para evitar errores de sincronización con Gradle y AGP, todo el equipo debe trabajar con las siguientes versiones (o superiores compatibles):
+
+| Herramienta | Versión del proyecto |
+| :--- | :--- |
+| **Android Studio** | **2026.2.2** (`AI-262.10968.63.2622.17032966`) |
+| **Android Gradle Plugin (AGP)** | `9.5.3` |
+| **Gradle Wrapper** | `9.6.0` |
+| **JDK (Gradle Daemon)** | `25` (incluido en Android Studio 2026.2.2 / gestionado por Foojay) |
+| **Kotlin** | `2.5.0` |
+| **Android SDK** | `compileSdk 37` · `targetSdk 37` · `minSdk 24` |
+
+> **Nota para el equipo**: Si tu Android Studio es anterior a **2026.2.2**, actualízalo antes de abrir el proyecto para soportar **AGP 9.5.3** y **API 37**.
+
+---
+
 ## 🚀 Primeros Pasos para el Equipo
 
-1. **Clonar el repositorio**:
+1. **Clonar el repositorio y cambiar a `develop`**:
    ```bash
    git clone https://github.com/ALLexelsus7/DonasDonDonnet.git
+   cd DonasDonDonnet
+   git checkout develop
    ```
-2. **Abrir en Android Studio** y esperar la sincronización de Gradle.
+2. **Abrir en Android Studio 2026.2.2+** y esperar la sincronización de Gradle (asegúrate de tener instalado el **Android SDK Platform 37** en *SDK Manager*).
 3. **Leer la guía oficial de estilo y arquitectura**: antes de escribir código, revisa [`AGENTS.md`](./AGENTS.md) para seguir las convenciones de Compose, Room, Firebase, Koin, idioma y Git.
 4. **Ramas de trabajo**: crear ramas desde `develop` con el formato `feat/<modulo>-<descripcion>` y verificar que `./gradlew :app:assembleDebug` compile antes de abrir un Pull Request.
 5. **Secretos**: nunca subir claves API de Google Maps ni archivos sensibles fuera de `local.properties`.

@@ -1,3 +1,37 @@
 <resources>
-    <string name="app_name">DonasDonDonnet</string>
+    <string name="app_name">Donas Don Donnet</string>
+
+    <!-- Bottom navigation: Customer -->
+    <string name="nav_customer_home">Inicio</string>
+    <string name="nav_customer_menu">Menú</string>
+    <string name="nav_customer_cart">Carrito</string>
+    <string name="nav_customer_loyalty">Premios</string>
+
+    <!-- Bottom navigation: Staff -->
+    <string name="nav_staff_orders">Pedidos</string>
+    <string name="nav_staff_inventory">Inventario</string>
+    <string name="nav_staff_profile">Perfil</string>
+
+    <!-- Screen titles -->
+    <string name="screen_login_title">Acceso a Donas Don Donnet</string>
+    <string name="screen_register_title">Crear cuenta</string>
+    <string name="screen_forgot_password_title">Recuperar contraseña</string>
+    <string name="screen_customer_home_title">Inicio</string>
+    <string name="screen_customer_menu_title">Nuestro menú</string>
+    <string name="screen_customer_cart_title">Tu pedido</string>
+    <string name="screen_customer_loyalty_title">Don Club</string>
+    <string name="screen_customer_tracking_title">Rastreo de pedido</string>
+    <string name="screen_customer_profile_title">Mi perfil</string>
+    <string name="screen_staff_orders_title">Pedidos</string>
+    <string name="screen_staff_inventory_title">Inventario</string>
+    <string name="screen_staff_promotions_title">Promociones</string>
+    <string name="screen_staff_profile_title">Perfil de personal</string>
+
+    <!-- Temporary navigation actions while screens are implemented -->
+    <string name="placeholder_subtitle">Pantalla lista para desarrollo en %1$s</string>
+    <string name="action_enter_customer">Entrar como Cliente</string>
+    <string name="action_enter_staff">Entrar como Personal</string>
+    <string name="action_open_tracking">Ver rastreo de ejemplo</string>
+    <string name="action_open_promotions">Abrir promociones</string>
+    <string name="action_sign_out">Volver al acceso</string>
 </resources>

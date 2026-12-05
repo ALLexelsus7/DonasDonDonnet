@@ -10,6 +10,9 @@ Guía oficial de arquitectura, estilo de código, diseño visual y flujo de trab
 - **Roles de usuario**:
   - **Cliente (`CUSTOMER`)**: Exploración de catálogo, historias en video, personalización de pedidos, carrito y checkout con escaneo de cupones QR, rastreo en mapa con ruta, sistema de recompensas **Don Club** y función *Shake to Surprise* (al alcanzar 5,000 puntos).
   - **Personal / Administrador (`STAFF` / `ADMIN`)**: Gestión de pedidos por turno y cambio de estados, evidencia fotográfica de entregas, administración de inventario y catálogo (fotos con cámara), envío de promociones push (FCM) y reclamo de artículos gratuitos mensuales de empleado.
+- **Entorno de desarrollo oficial**:
+  - **Android Studio**: `2026.2.2` (`AI-262.10968.63.2622.17032966`) o superior.
+  - **AGP / Gradle / Kotlin / JDK**: AGP `9.5.3` · Gradle `9.6.0` · Kotlin `2.5.0` · JDK `25` (Gradle Daemon) · `compileSdk/targetSdk 37`, `minSdk 24`.
 - **Stack técnico**:
   - **UI**: Kotlin + Jetpack Compose + Material Design 3 + Navigation Compose (rutas fuertemente tipadas).
   - **Arquitectura**: MVVM + Clean-lite por capas (*layer-first*) dentro del módulo `:app`.
