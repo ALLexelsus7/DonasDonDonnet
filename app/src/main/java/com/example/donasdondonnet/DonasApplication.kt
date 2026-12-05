@@ -1,18 +1,32 @@
 package com.example.donasdondonnet
 
 import android.app.Application
+import com.example.donasdondonnet.core.notifications.NotificationChannels
 import com.example.donasdondonnet.di.appModules
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
+import org.osmdroid.config.Configuration
+import java.io.File
 
 class DonasApplication : Application() {
     override fun onCreate() {
         super.onCreate()
+        configureOsmdroid()
+        NotificationChannels.registerAll(this)
         startKoin {
             androidLogger()
             androidContext(this@DonasApplication)
             modules(appModules)
         }
+    }
+
+    private fun configureOsmdroid() {
+        val osmdroidConfig = Configuration.getInstance()
+        osmdroidConfig.userAgentValue =
+            "DonasDonDonnet/1.0 (Android; +https://github.com/ALLexelsus7/DonasDonDonnet)"
+        val basePath = File(cacheDir, "osmdroid_osm")
+        osmdroidConfig.osmdroidBasePath = basePath
+        osmdroidConfig.osmdroidTileCache = File(basePath, "tiles")
     }
 }
