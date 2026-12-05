@@ -78,4 +78,31 @@ class Block3BusinessRulesTest {
         assertTrue(geofence.isWithinGeofence(nearby, origin))
         assertFalse(geofence.isWithinGeofence(farAway, origin))
     }
+
+    @Test
+    fun routeSimulationReducesDistanceAndTriggersGeofenceNearDestination() {
+        val destination = RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
+        val startSummary = RoutePolylineHelper.buildRouteSummary(
+            destination = destination,
+            status = OrderStatus.ON_THE_WAY,
+            progressOverride = 0.15,
+        )
+        val nearEndSummary = RoutePolylineHelper.buildRouteSummary(
+            destination = destination,
+            status = OrderStatus.ON_THE_WAY,
+            progressOverride = 0.95,
+        )
+        val arrivedSummary = RoutePolylineHelper.buildRouteSummary(
+            destination = destination,
+            status = OrderStatus.ON_THE_WAY,
+            progressOverride = 1.0,
+        )
+
+        assertTrue(nearEndSummary.distanceKm < startSummary.distanceKm)
+        assertEquals(0, arrivedSummary.estimatedMinutes)
+
+        val geofence = GeofenceManager(defaultRadiusMeters = 200.0)
+        assertFalse(geofence.isWithinGeofence(startSummary.courierLocation, destination))
+        assertTrue(geofence.isWithinGeofence(nearEndSummary.courierLocation, destination))
+    }
 }

@@ -32,6 +32,7 @@ data class OrderTrackingUiState(
     val hasLocationPermission: Boolean = false,
     val isCourierNearby: Boolean = false,
     val isReminderScheduled: Boolean = false,
+    val isSimulatingRoute: Boolean = false,
     val timelineSteps: List<OrderTimelineStepUi> = defaultTimeline(OrderStatus.ON_THE_WAY),
 )
 
@@ -40,6 +41,7 @@ sealed interface OrderTrackingEvent {
     data object StatusNotificationSent : OrderTrackingEvent
     data object NotificationPermissionMissing : OrderTrackingEvent
     data object HelpRequested : OrderTrackingEvent
+    data object ExternalMapsUnavailable : OrderTrackingEvent
 }
 
 fun defaultTimeline(

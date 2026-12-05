@@ -117,6 +117,24 @@
     <string name="tracking_notification_sent">Notificación enviada para el estado actual.</string>
     <string name="tracking_notification_permission_denied">Activa el permiso de notificaciones para recibir alertas.</string>
     <string name="tracking_help_message">¿Necesitas ayuda? Escríbenos desde sucursal Colomos o revisa el estado en vivo.</string>
+    <string name="tracking_map_expand_cd">Ver mapa en pantalla completa</string>
+    <string name="tracking_map_collapse_cd">Salir de pantalla completa</string>
+    <string name="tracking_map_zoom_in_cd">Acercar mapa</string>
+    <string name="tracking_map_zoom_out_cd">Alejar mapa</string>
+    <string name="tracking_map_recenter_cd">Centrar ruta</string>
+    <string name="tracking_map_legend_branch">Sucursal</string>
+    <string name="tracking_map_legend_courier">Repartidor</string>
+    <string name="tracking_map_legend_destination">Entrega</string>
+    <string name="tracking_map_attribution">© OpenStreetMap</string>
+    <string name="tracking_map_branch_subtitle">Sucursal Colomos · Recién horneadas</string>
+    <string name="tracking_map_courier_subtitle">Mariana · ~%1$d min (%2$.1f km)</string>
+    <string name="tracking_map_destination_subtitle">Punto de entrega confirmado</string>
+    <string name="tracking_map_user_subtitle">Ubicación GPS en tiempo real</string>
+    <string name="tracking_simulate_route_start">Simular recorrido</string>
+    <string name="tracking_simulate_route_stop">Pausar recorrido</string>
+    <string name="tracking_open_external_maps">Cómo llegar</string>
+    <string name="tracking_external_maps_unavailable">No se encontró una app de mapas instalada en el dispositivo.</string>
+    <string name="brand_logo_cd">Logo de Donas Don Donnet</string>
 
     <!-- Customer Profile & Adaptive Theme -->
     <string name="profile_greeting_name">Valeria López</string>

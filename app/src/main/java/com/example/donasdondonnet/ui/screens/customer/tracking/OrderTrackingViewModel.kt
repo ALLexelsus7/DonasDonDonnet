@@ -11,6 +11,8 @@ import com.example.donasdondonnet.core.notifications.LocalNotificationManager
 import com.example.donasdondonnet.domain.model.OrderStatus
 import com.example.donasdondonnet.domain.repository.OrderRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -25,6 +27,15 @@ import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.time.Duration.Companion.milliseconds
+
+private data class TrackingControlsState(
+    val userLocation: LatLngPoint?,
+    val hasPermission: Boolean,
+    val isReminderSet: Boolean,
+    val simulatedProgress: Double?,
+    val isSimulating: Boolean,
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OrderTrackingViewModel(
@@ -38,6 +49,9 @@ class OrderTrackingViewModel(
 
     private val locationPermissionGranted = MutableStateFlow(locationTracker.hasLocationPermission())
     private val reminderScheduled = MutableStateFlow(false)
+    private val simulatedProgress = MutableStateFlow<Double?>(null)
+    private val isSimulatingRoute = MutableStateFlow(false)
+    private var simulationJob: Job? = null
     private var proximityNotified = false
 
     private val _events = MutableSharedFlow<OrderTrackingEvent>()
@@ -47,27 +61,42 @@ class OrderTrackingViewModel(
         if (granted) locationTracker.observeLocation() else flowOf(null)
     }
 
-    val uiState: StateFlow<OrderTrackingUiState> = combine(
-        orderRepository.observeOrderById(orderId),
-        orderRepository.observeOrderStatusHistory(orderId),
+    private val controlsFlow = combine(
         userLocationFlow,
         locationPermissionGranted,
         reminderScheduled,
-    ) { order, history, userLocation, hasPermission, isReminderSet ->
+        simulatedProgress,
+        isSimulatingRoute,
+    ) { userLocation, hasPermission, isReminderSet, simProgress, isSimulating ->
+        TrackingControlsState(
+            userLocation = userLocation,
+            hasPermission = hasPermission,
+            isReminderSet = isReminderSet,
+            simulatedProgress = simProgress,
+            isSimulating = isSimulating,
+        )
+    }
+
+    val uiState: StateFlow<OrderTrackingUiState> = combine(
+        orderRepository.observeOrderById(orderId),
+        orderRepository.observeOrderStatusHistory(orderId),
+        controlsFlow,
+    ) { order, history, controls ->
         val status = order?.status ?: OrderStatus.ON_THE_WAY
         val orderNumber = order?.orderNumber ?: "#$orderId"
         val destination = if (order?.deliveryLat != null && order.deliveryLng != null) {
             LatLngPoint(order.deliveryLat, order.deliveryLng)
         } else {
-            userLocation ?: RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
+            controls.userLocation ?: RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
         }
 
         val routeSummary = RoutePolylineHelper.buildRouteSummary(
             destination = destination,
             status = status,
+            progressOverride = controls.simulatedProgress,
         )
 
-        val proximityTarget = userLocation ?: destination
+        val proximityTarget = controls.userLocation ?: destination
         val isNearby = geofenceManager.isWithinGeofence(
             currentLocation = routeSummary.courierLocation,
             targetCenter = proximityTarget,
@@ -88,10 +117,11 @@ class OrderTrackingViewModel(
             status = status,
             deliveryAddress = order?.deliveryAddress.orEmpty(),
             routeSummary = routeSummary,
-            userLocation = userLocation,
-            hasLocationPermission = hasPermission,
+            userLocation = controls.userLocation,
+            hasLocationPermission = controls.hasPermission,
             isCourierNearby = isNearby,
-            isReminderScheduled = isReminderSet,
+            isReminderScheduled = controls.isReminderSet,
+            isSimulatingRoute = controls.isSimulating,
             timelineSteps = defaultTimeline(status = status, timeByStatus = timeByStatus),
         )
     }.stateIn(
@@ -106,6 +136,52 @@ class OrderTrackingViewModel(
 
     fun onLocationPermissionResult(granted: Boolean) {
         locationPermissionGranted.value = granted || locationTracker.hasLocationPermission()
+    }
+
+    fun onToggleRouteSimulation() {
+        if (isSimulatingRoute.value) {
+            stopSimulation(clearProgress = false)
+            return
+        }
+
+        simulationJob?.cancel()
+        simulationJob = viewModelScope.launch {
+            val current = uiState.value
+            if (current.status != OrderStatus.ON_THE_WAY) {
+                proximityNotified = false
+                orderRepository.updateOrderStatus(
+                    orderId = current.orderId,
+                    newStatus = OrderStatus.ON_THE_WAY,
+                    changedByUserId = "demo-courier-sim",
+                )
+            }
+
+            isSimulatingRoute.value = true
+            val startProgress = (simulatedProgress.value ?: 0.12).let { value ->
+                if (value >= 0.98) 0.12 else value
+            }
+            val totalSteps = 18
+            val startStep = (startProgress * totalSteps).toInt().coerceIn(0, totalSteps - 1)
+
+            for (step in startStep..totalSteps) {
+                simulatedProgress.value = step.toDouble() / totalSteps.toDouble()
+                if (step < totalSteps) {
+                    delay(550.milliseconds)
+                }
+            }
+
+            orderRepository.updateOrderStatus(
+                orderId = current.orderId,
+                newStatus = OrderStatus.DELIVERED,
+                changedByUserId = "demo-courier-sim",
+            )
+            localNotificationManager.showOrderStatusNotification(
+                orderNumber = current.orderNumber,
+                status = OrderStatus.DELIVERED,
+            )
+            isSimulatingRoute.value = false
+            simulatedProgress.value = null
+        }
     }
 
     fun onSchedulePickupReminder() {
@@ -126,6 +202,7 @@ class OrderTrackingViewModel(
     }
 
     fun onAdvanceAndNotifyStatus() {
+        stopSimulation(clearProgress = true)
         viewModelScope.launch {
             if (!localNotificationManager.hasNotificationPermission()) {
                 _events.emit(OrderTrackingEvent.NotificationPermissionMissing)
@@ -137,6 +214,9 @@ class OrderTrackingViewModel(
                 OrderStatus.BAKING -> OrderStatus.ON_THE_WAY
                 OrderStatus.READY, OrderStatus.ON_THE_WAY -> OrderStatus.DELIVERED
                 OrderStatus.DELIVERED, OrderStatus.CANCELLED -> OrderStatus.BAKING
+            }
+            if (nextStatus != OrderStatus.ON_THE_WAY) {
+                proximityNotified = false
             }
             orderRepository.updateOrderStatus(
                 orderId = current.orderId,
@@ -159,5 +239,25 @@ class OrderTrackingViewModel(
         viewModelScope.launch {
             _events.emit(OrderTrackingEvent.HelpRequested)
         }
+    }
+
+    fun onExternalMapsUnavailable() {
+        viewModelScope.launch {
+            _events.emit(OrderTrackingEvent.ExternalMapsUnavailable)
+        }
+    }
+
+    private fun stopSimulation(clearProgress: Boolean) {
+        simulationJob?.cancel()
+        simulationJob = null
+        isSimulatingRoute.value = false
+        if (clearProgress) {
+            simulatedProgress.value = null
+        }
+    }
+
+    override fun onCleared() {
+        stopSimulation(clearProgress = false)
+        super.onCleared()
     }
 }
