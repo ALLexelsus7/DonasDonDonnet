@@ -1,0 +1,77 @@
+package com.example.donasdondonnet.data.local.dao
+
+import androidx.room.Dao
+import androidx.room.Embedded
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Relation
+import androidx.room.Transaction
+import androidx.room.Update
+import com.example.donasdondonnet.data.local.entity.OrderEntity
+import com.example.donasdondonnet.data.local.entity.OrderItemEntity
+import com.example.donasdondonnet.data.local.entity.OrderStatus
+import com.example.donasdondonnet.data.local.entity.OrderStatusHistoryEntity
+import kotlinx.coroutines.flow.Flow
+
+data class OrderWithDetails(
+  @Embedded val order: OrderEntity,
+  @Relation(parentColumn = "id", entityColumn = "orderId") val items: List<OrderItemEntity>,
+  @Relation(parentColumn = "id", entityColumn = "orderId") val history: List<OrderStatusHistoryEntity>
+)
+
+@Dao
+abstract class OrderDao {
+  @Insert abstract suspend fun insertOrder(order: OrderEntity): Long
+  @Insert abstract suspend fun insertItems(items: List<OrderItemEntity>)
+  @Insert(onConflict = OnConflictStrategy.IGNORE) abstract suspend fun insertHistory(h: OrderStatusHistoryEntity): Long
+  @Update abstract suspend fun updateOrder(order: OrderEntity)
+
+  @Query("SELECT COALESCE(MAX(orderNumber), 0) + 1 FROM orders WHERE businessDate = :businessDate")
+  abstract suspend fun nextOrderNumber(businessDate: String): Int
+
+  /** Crea pedido + líneas + primer estado (PENDING) atómicamente. Devuelve id local. */
+  @Transaction
+  open suspend fun createOrder(order: OrderEntity, items: List<OrderItemEntity>): Int {
+    val id = insertOrder(order.copy(isSynced = false)).toInt()
+    insertItems(items.map { it.copy(orderId = id) })
+    insertHistory(OrderStatusHistoryEntity(orderId = id, status = order.status, changedBy = null))
+    return id
+  }
+
+  @Query("UPDATE orders SET status = :status, preparedBy = COALESCE(:employeeId, preparedBy), isSynced = 0 WHERE id = :orderId")
+  abstract suspend fun updateStatusRaw(orderId: Int, status: OrderStatus, employeeId: Int?)
+
+  /** Cambia estado y registra en historial (el staff pasa su employeeId). */
+  @Transaction
+  open suspend fun changeStatus(orderId: Int, status: OrderStatus, employeeId: Int?) {
+    updateStatusRaw(orderId, status, employeeId)
+    insertHistory(OrderStatusHistoryEntity(orderId = orderId, status = status, changedBy = employeeId))
+  }
+
+  @Transaction @Query("SELECT * FROM orders WHERE id = :id")
+  abstract fun observeOrder(id: Int): Flow<OrderWithDetails?>
+
+  @Transaction @Query("SELECT * FROM orders WHERE id = :id")
+  abstract suspend fun getOrder(id: Int): OrderWithDetails?
+
+  @Transaction @Query("SELECT * FROM orders WHERE userId = :userId ORDER BY createdAt DESC")
+  abstract fun observeByUser(userId: Int): Flow<List<OrderWithDetails>>
+
+  /** Pedido activo para rastreo del cliente. */
+  @Transaction @Query("""SELECT * FROM orders WHERE userId = :userId AND status IN ('PENDING','PREPARING','READY')
+                           ORDER BY createdAt DESC LIMIT 1""")
+  abstract fun observeActiveOrder(userId: Int): Flow<OrderWithDetails?>
+
+  /** Bandeja del staff. */
+  @Transaction @Query("SELECT * FROM orders WHERE businessDate = :date AND status IN (:statuses) ORDER BY createdAt ASC")
+  abstract fun observeByStatus(date: String, statuses: List<OrderStatus>): Flow<List<OrderWithDetails>>
+
+  @Query("SELECT COUNT(*) FROM orders WHERE businessDate = :date AND status = :status")
+  abstract fun observeCount(date: String, status: OrderStatus): Flow<Int>
+
+  // ---- sincronización ----
+  @Query("SELECT * FROM orders WHERE isSynced = 0") abstract suspend fun getUnsynced(): List<OrderEntity>
+  @Query("UPDATE orders SET firebaseId = :fid, isSynced = 1 WHERE id = :id") abstract suspend fun markSynced(id: Int, fid: String)
+  @Query("SELECT * FROM orders WHERE firebaseId = :fid LIMIT 1") abstract suspend fun getByFirebaseId(fid: String): OrderEntity?
+}
