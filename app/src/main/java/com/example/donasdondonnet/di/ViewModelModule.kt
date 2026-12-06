@@ -1,7 +1,13 @@
 package com.example.donasdondonnet.di
 
+import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordViewModel
+import com.example.donasdondonnet.ui.screens.auth.LoginViewModel
+import com.example.donasdondonnet.ui.screens.auth.RegisterViewModel
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 
 val viewModelModule = module {
-    // TODO: Register screen ViewModels using viewModelOf(::SomeViewModel) here.
+    viewModelOf(::LoginViewModel)
+    viewModelOf(::RegisterViewModel)
+    viewModelOf(::ForgotPasswordViewModel)
 }

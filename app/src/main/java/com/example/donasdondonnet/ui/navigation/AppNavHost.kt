@@ -14,10 +14,14 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.donasdondonnet.R
+import com.example.donasdondonnet.domain.model.UserRole
 import com.example.donasdondonnet.ui.components.DonasBottomBar
 import com.example.donasdondonnet.ui.components.FeaturePlaceholderScreen
 import com.example.donasdondonnet.ui.components.customerBottomDestinations
 import com.example.donasdondonnet.ui.components.staffBottomDestinations
+import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
+import com.example.donasdondonnet.ui.screens.auth.LoginRoute
+import com.example.donasdondonnet.ui.screens.auth.RegisterRoute
 
 @Composable
 fun AppNavHost(
@@ -72,35 +76,44 @@ fun AppNavHost(
         ) {
             // Auth flow
             composable<AppRoute.Login> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_login_title,
-                    targetPackageHint = "ui/screens/auth/",
-                    primaryActionLabelRes = R.string.action_enter_customer,
-                    onPrimaryAction = {
-                        navController.navigate(AppRoute.CustomerHome) {
+                LoginRoute(
+                    onNavigateToHome = { role ->
+                        val destination = if (role == UserRole.CUSTOMER) {
+                            AppRoute.CustomerHome
+                        } else {
+                            AppRoute.StaffOrders
+                        }
+                        navController.navigate(destination) {
                             popUpTo<AppRoute.Login> { inclusive = true }
                         }
                     },
-                    secondaryActionLabelRes = R.string.action_enter_staff,
-                    onSecondaryAction = {
-                        navController.navigate(AppRoute.StaffOrders) {
-                            popUpTo<AppRoute.Login> { inclusive = true }
-                        }
+                    onNavigateToRegister = {
+                        navController.navigate(AppRoute.Register)
+                    },
+                    onNavigateToForgotPassword = {
+                        navController.navigate(AppRoute.ForgotPassword)
                     },
                 )
             }
 
             composable<AppRoute.Register> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_register_title,
-                    targetPackageHint = "ui/screens/auth/",
+                RegisterRoute(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                    onRegisterSuccess = {
+                        navController.navigate(AppRoute.CustomerHome) {
+                            popUpTo<AppRoute.Login> { inclusive = true }
+                        }
+                    },
                 )
             }
 
             composable<AppRoute.ForgotPassword> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_forgot_password_title,
-                    targetPackageHint = "ui/screens/auth/",
+                ForgotPasswordRoute(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
                 )
             }
 
