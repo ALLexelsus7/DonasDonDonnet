@@ -17,4 +17,5 @@ val hardwareModule = module {
     single { LocalNotificationManager(androidContext()) }
     single { PickupReminderScheduler(androidContext()) }
     single { com.example.donasdondonnet.core.media.StoreStoriesPlayerManager(androidContext()) }
+    single { com.example.donasdondonnet.core.media.OrderJinglePlayer(androidContext()) }
 }

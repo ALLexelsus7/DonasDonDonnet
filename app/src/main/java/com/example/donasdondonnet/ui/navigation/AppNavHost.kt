@@ -22,8 +22,10 @@ import com.example.donasdondonnet.ui.components.staffBottomDestinations
 import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
 import com.example.donasdondonnet.ui.screens.auth.LoginRoute
 import com.example.donasdondonnet.ui.screens.auth.RegisterRoute
+import com.example.donasdondonnet.ui.screens.customer.cart.CartRoute
 import com.example.donasdondonnet.ui.screens.customer.home.HomeRoute
 import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyRoute
+import com.example.donasdondonnet.ui.screens.customer.menu.MenuRoute
 import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileRoute
 import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingRoute
 
@@ -134,16 +136,23 @@ fun AppNavHost(
             }
 
             composable<AppRoute.CustomerMenu> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_menu_title,
-                    targetPackageHint = "ui/screens/customer/menu/",
+                MenuRoute(
+                    onNavigateToCart = {
+                        navController.navigate(AppRoute.CustomerCart)
+                    },
                 )
             }
 
             composable<AppRoute.CustomerCart> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_cart_title,
-                    targetPackageHint = "ui/screens/customer/cart/",
+                CartRoute(
+                    onNavigateToMenu = {
+                        navController.navigate(AppRoute.CustomerMenu)
+                    },
+                    onNavigateToOrderTracking = { orderId ->
+                        navController.navigate(AppRoute.OrderTracking(orderId = orderId)) {
+                            popUpTo<AppRoute.CustomerHome> { saveState = true }
+                        }
+                    },
                 )
             }
 
