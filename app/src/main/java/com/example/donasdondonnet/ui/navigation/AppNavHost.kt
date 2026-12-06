@@ -22,6 +22,9 @@ import com.example.donasdondonnet.ui.components.staffBottomDestinations
 import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
 import com.example.donasdondonnet.ui.screens.auth.LoginRoute
 import com.example.donasdondonnet.ui.screens.auth.RegisterRoute
+import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyRoute
+import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileRoute
+import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingRoute
 
 @Composable
 fun AppNavHost(
@@ -150,24 +153,32 @@ fun AppNavHost(
             }
 
             composable<AppRoute.CustomerLoyalty> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_loyalty_title,
-                    targetPackageHint = "ui/screens/customer/loyalty/",
+                LoyaltyRoute(
+                    onOpenProfile = {
+                        navController.navigate(AppRoute.CustomerProfile)
+                    },
                 )
             }
 
             composable<AppRoute.OrderTracking> { entry ->
                 val route = entry.toRoute<AppRoute.OrderTracking>()
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_tracking_title,
-                    targetPackageHint = "ui/screens/customer/tracking/ (#${route.orderId})",
+                OrderTrackingRoute(
+                    orderId = route.orderId,
+                    onBack = { navController.popBackStack() },
                 )
             }
 
             composable<AppRoute.CustomerProfile> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_profile_title,
-                    targetPackageHint = "ui/screens/customer/profile/",
+                CustomerProfileRoute(
+                    onBack = { navController.popBackStack() },
+                    onTrackOrder = { orderId ->
+                        navController.navigate(AppRoute.OrderTracking(orderId = orderId))
+                    },
+                    onSignOut = {
+                        navController.navigate(AppRoute.Login) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
                 )
             }
 

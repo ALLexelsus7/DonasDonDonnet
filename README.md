@@ -32,7 +32,7 @@ Materia: *Desarrollo para Dispositivos Móviles II*
 - **Inyección de Dependencias**: Koin (`di/`).
 - **Persistencia Local**: Room Database (15 entidades relacionales) + Jetpack DataStore.
 - **Backend Remoto**: Firebase (Authentication, Cloud Firestore, Cloud Storage, Cloud Messaging).
-- **Hardware y APIs Nativas**: Google Maps Compose + FusedLocationProviderClient, CameraX + FileProvider, ML Kit Barcode Scanning, AndroidX Media3 / ExoPlayer + MediaPlayer, AlarmManager / WorkManager, NotificationManager y SensorManager (Acelerómetro + Lux).
+- **Hardware y APIs Nativas**: OpenStreetMap (`osmdroid`, sin API Key) + FusedLocationProviderClient, CameraX + FileProvider, ML Kit Barcode Scanning, AndroidX Media3 / ExoPlayer + MediaPlayer, AlarmManager / WorkManager, NotificationManager y SensorManager (Acelerómetro + Lux).
 
 ---
 

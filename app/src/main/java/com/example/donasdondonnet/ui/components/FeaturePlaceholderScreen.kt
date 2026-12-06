@@ -30,6 +30,7 @@ fun FeaturePlaceholderScreen(
     @StringRes titleRes: Int,
     targetPackageHint: String,
     modifier: Modifier = Modifier,
+    headerContent: (@Composable () -> Unit)? = null,
     @StringRes primaryActionLabelRes: Int? = null,
     onPrimaryAction: (() -> Unit)? = null,
     @StringRes secondaryActionLabelRes: Int? = null,
@@ -55,6 +56,10 @@ fun FeaturePlaceholderScreen(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                if (headerContent != null) {
+                    headerContent()
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
                 Text(
                     text = stringResource(titleRes),
                     style = MaterialTheme.typography.headlineSmall,
