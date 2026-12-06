@@ -16,4 +16,5 @@ val hardwareModule = module {
     single { GeofenceManager() }
     single { LocalNotificationManager(androidContext()) }
     single { PickupReminderScheduler(androidContext()) }
+    single { com.example.donasdondonnet.core.media.StoreStoriesPlayerManager(androidContext()) }
 }

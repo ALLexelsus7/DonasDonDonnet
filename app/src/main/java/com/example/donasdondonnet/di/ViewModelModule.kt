@@ -3,6 +3,7 @@ package com.example.donasdondonnet.di
 import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordViewModel
 import com.example.donasdondonnet.ui.screens.auth.LoginViewModel
 import com.example.donasdondonnet.ui.screens.auth.RegisterViewModel
+import com.example.donasdondonnet.ui.screens.customer.home.HomeViewModel
 import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyViewModel
 import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileViewModel
 import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingViewModel
@@ -14,6 +15,7 @@ val viewModelModule = module {
     viewModelOf(::LoginViewModel)
     viewModelOf(::RegisterViewModel)
     viewModelOf(::ForgotPasswordViewModel)
+    viewModelOf(::HomeViewModel)
     viewModelOf(::LoyaltyViewModel)
     viewModelOf(::CustomerProfileViewModel)
     viewModel { params ->

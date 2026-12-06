@@ -79,6 +79,10 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.androidx.work.runtime.ktx)
 
+    // Media3 (ExoPlayer & Player UI)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui)
+
     // Testing & Tooling
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

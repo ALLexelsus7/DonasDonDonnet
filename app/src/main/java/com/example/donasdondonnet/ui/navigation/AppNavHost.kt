@@ -22,6 +22,7 @@ import com.example.donasdondonnet.ui.components.staffBottomDestinations
 import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
 import com.example.donasdondonnet.ui.screens.auth.LoginRoute
 import com.example.donasdondonnet.ui.screens.auth.RegisterRoute
+import com.example.donasdondonnet.ui.screens.customer.home.HomeRoute
 import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyRoute
 import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileRoute
 import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingRoute
@@ -122,18 +123,12 @@ fun AppNavHost(
 
             // Customer flow
             composable<AppRoute.CustomerHome> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_home_title,
-                    targetPackageHint = "ui/screens/customer/home/",
-                    primaryActionLabelRes = R.string.action_open_tracking,
-                    onPrimaryAction = {
-                        navController.navigate(AppRoute.OrderTracking(orderId = "DD-284"))
+                HomeRoute(
+                    onNavigateToMenu = {
+                        navController.navigate(AppRoute.CustomerMenu)
                     },
-                    secondaryActionLabelRes = R.string.action_sign_out,
-                    onSecondaryAction = {
-                        navController.navigate(AppRoute.Login) {
-                            popUpTo(0) { inclusive = true }
-                        }
+                    onNavigateToCart = {
+                        navController.navigate(AppRoute.CustomerCart)
                     },
                 )
             }

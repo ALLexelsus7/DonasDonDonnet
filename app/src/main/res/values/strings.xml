@@ -27,6 +27,19 @@
     <string name="screen_staff_promotions_title">Promociones</string>
     <string name="screen_staff_profile_title">Perfil de personal</string>
 
+    <!-- Home Screen -->
+    <string name="home_greeting_format">¡Hola, %1$s! 🍩</string>
+    <string name="home_greeting_default">¡Hola, amante de las donas! 🍩</string>
+    <string name="home_greeting_subtitle">Horneadas frescas todos los días con el mejor glaseado.</string>
+    <string name="home_stories_title">Donnet Stories</string>
+    <string name="home_seasons_title">Especiales de Temporada</string>
+    <string name="home_popular_title">Las Donas Más Populares</string>
+    <string name="home_see_all_menu">Ver catálogo completo</string>
+    <string name="home_quick_add">Agregar</string>
+    <string name="home_stock_available">%1$d disp.</string>
+    <string name="home_out_of_stock">Agotado</string>
+    <string name="home_story_close">Cerrar historia</string>
+
     <!-- Temporary navigation actions while screens are implemented -->
     <string name="placeholder_subtitle">Pantalla lista para desarrollo en %1$s</string>
     <string name="action_enter_customer">Entrar como Cliente</string>
