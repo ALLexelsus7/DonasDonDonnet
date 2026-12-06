@@ -19,7 +19,7 @@ Guía oficial de arquitectura, estilo de código, diseño visual y flujo de trab
   - **Inyección de dependencias**: **Koin**.
   - **Persistencia local**: Room Database (15 entidades) + Jetpack DataStore (Preferences).
   - **Backend remoto**: Firebase (Authentication, Cloud Firestore, Cloud Storage y Cloud Messaging / FCM).
-  - **Hardware y APIs nativas**: Google Maps Compose SDK + FusedLocationProviderClient, CameraX + FileProvider, ML Kit Barcode Scanning, AndroidX Media3 / ExoPlayer + MediaPlayer, AlarmManager / WorkManager, NotificationManager (Channels) y SensorManager (Acelerómetro + Sensor de luz ambiental Lux).
+  - **Hardware y APIs nativas**: OpenStreetMap (`osmdroid`, open-source sin API Key) + FusedLocationProviderClient, CameraX + FileProvider, ML Kit Barcode Scanning, AndroidX Media3 / ExoPlayer + MediaPlayer, AlarmManager / WorkManager, NotificationManager (Channels) y SensorManager (Acelerómetro + Sensor de luz ambiental Lux).
 
 ---
 
