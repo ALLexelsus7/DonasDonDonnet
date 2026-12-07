@@ -1,21 +1,11 @@
 package com.example.donasdondonnet.ui.navigation
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -24,11 +14,18 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.donasdondonnet.R
+import com.example.donasdondonnet.domain.model.UserRole
 import com.example.donasdondonnet.ui.components.DonasBottomBar
 import com.example.donasdondonnet.ui.components.FeaturePlaceholderScreen
 import com.example.donasdondonnet.ui.components.customerBottomDestinations
 import com.example.donasdondonnet.ui.components.staffBottomDestinations
+import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
+import com.example.donasdondonnet.ui.screens.auth.LoginRoute
+import com.example.donasdondonnet.ui.screens.auth.RegisterRoute
+import com.example.donasdondonnet.ui.screens.customer.cart.CartRoute
+import com.example.donasdondonnet.ui.screens.customer.home.HomeRoute
 import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyRoute
+import com.example.donasdondonnet.ui.screens.customer.menu.MenuRoute
 import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileRoute
 import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingRoute
 
@@ -85,82 +82,77 @@ fun AppNavHost(
         ) {
             // Auth flow
             composable<AppRoute.Login> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_login_title,
-                    targetPackageHint = "ui/screens/auth/",
-                    headerContent = {
-                        Image(
-                            painter = painterResource(R.drawable.logo),
-                            contentDescription = stringResource(R.string.brand_logo_cd),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(96.dp)
-                                .clip(CircleShape)
-                                .border(
-                                    width = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = CircleShape,
-                                ),
-                        )
-                    },
-                    primaryActionLabelRes = R.string.action_enter_customer,
-                    onPrimaryAction = {
-                        navController.navigate(AppRoute.CustomerHome) {
+                LoginRoute(
+                    onNavigateToHome = { role ->
+                        val destination = if (role == UserRole.CUSTOMER) {
+                            AppRoute.CustomerHome
+                        } else {
+                            AppRoute.StaffOrders
+                        }
+                        navController.navigate(destination) {
                             popUpTo<AppRoute.Login> { inclusive = true }
                         }
                     },
-                    secondaryActionLabelRes = R.string.action_enter_staff,
-                    onSecondaryAction = {
-                        navController.navigate(AppRoute.StaffOrders) {
-                            popUpTo<AppRoute.Login> { inclusive = true }
-                        }
+                    onNavigateToRegister = {
+                        navController.navigate(AppRoute.Register)
+                    },
+                    onNavigateToForgotPassword = {
+                        navController.navigate(AppRoute.ForgotPassword)
                     },
                 )
             }
 
             composable<AppRoute.Register> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_register_title,
-                    targetPackageHint = "ui/screens/auth/",
-                )
-            }
-
-            composable<AppRoute.ForgotPassword> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_forgot_password_title,
-                    targetPackageHint = "ui/screens/auth/",
-                )
-            }
-
-            // Customer flow
-            composable<AppRoute.CustomerHome> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_home_title,
-                    targetPackageHint = "ui/screens/customer/home/",
-                    primaryActionLabelRes = R.string.action_open_tracking,
-                    onPrimaryAction = {
-                        navController.navigate(AppRoute.OrderTracking(orderId = "DD-284"))
+                RegisterRoute(
+                    onNavigateBack = {
+                        navController.popBackStack()
                     },
-                    secondaryActionLabelRes = R.string.action_sign_out,
-                    onSecondaryAction = {
-                        navController.navigate(AppRoute.Login) {
-                            popUpTo(0) { inclusive = true }
+                    onRegisterSuccess = {
+                        navController.navigate(AppRoute.CustomerHome) {
+                            popUpTo<AppRoute.Login> { inclusive = true }
                         }
                     },
                 )
             }
 
+            composable<AppRoute.ForgotPassword> {
+                ForgotPasswordRoute(
+                    onNavigateBack = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+
+            // Customer flow
+            composable<AppRoute.CustomerHome> {
+                HomeRoute(
+                    onNavigateToMenu = {
+                        navController.navigate(AppRoute.CustomerMenu)
+                    },
+                    onNavigateToCart = {
+                        navController.navigate(AppRoute.CustomerCart)
+                    },
+                )
+            }
+
             composable<AppRoute.CustomerMenu> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_menu_title,
-                    targetPackageHint = "ui/screens/customer/menu/",
+                MenuRoute(
+                    onNavigateToCart = {
+                        navController.navigate(AppRoute.CustomerCart)
+                    },
                 )
             }
 
             composable<AppRoute.CustomerCart> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_customer_cart_title,
-                    targetPackageHint = "ui/screens/customer/cart/",
+                CartRoute(
+                    onNavigateToMenu = {
+                        navController.navigate(AppRoute.CustomerMenu)
+                    },
+                    onNavigateToOrderTracking = { orderId ->
+                        navController.navigate(AppRoute.OrderTracking(orderId = orderId)) {
+                            popUpTo<AppRoute.CustomerHome> { saveState = true }
+                        }
+                    },
                 )
             }
 

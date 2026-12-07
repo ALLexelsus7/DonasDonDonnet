@@ -27,6 +27,19 @@
     <string name="screen_staff_promotions_title">Promociones</string>
     <string name="screen_staff_profile_title">Perfil de personal</string>
 
+    <!-- Home Screen -->
+    <string name="home_greeting_format">¡Hola, %1$s! 🍩</string>
+    <string name="home_greeting_default">¡Hola, amante de las donas! 🍩</string>
+    <string name="home_greeting_subtitle">Horneadas frescas todos los días con el mejor glaseado.</string>
+    <string name="home_stories_title">Donnet Stories</string>
+    <string name="home_seasons_title">Especiales de Temporada</string>
+    <string name="home_popular_title">Las Donas Más Populares</string>
+    <string name="home_see_all_menu">Ver catálogo completo</string>
+    <string name="home_quick_add">Agregar</string>
+    <string name="home_stock_available">%1$d disp.</string>
+    <string name="home_out_of_stock">Agotado</string>
+    <string name="home_story_close">Cerrar historia</string>
+
     <!-- Temporary navigation actions while screens are implemented -->
     <string name="placeholder_subtitle">Pantalla lista para desarrollo en %1$s</string>
     <string name="action_enter_customer">Entrar como Cliente</string>
@@ -36,6 +49,50 @@
     <string name="action_sign_out">Volver al acceso</string>
     <string name="action_back">Regresar</string>
     <string name="action_close">Cerrar</string>
+
+    <!-- Auth: General & Labels -->
+    <string name="login_welcome_title">¡Bienvenido a Donas Don Donnet!</string>
+    <string name="login_welcome_subtitle">Ingresa para pedir las mejores donas artesanales</string>
+    <string name="label_email">Correo electrónico</string>
+    <string name="placeholder_email">ejemplo@donas.com</string>
+    <string name="label_password">Contraseña</string>
+    <string name="label_role_customer">Cliente</string>
+    <string name="label_role_staff">Personal</string>
+    <string name="auth_role_label">Modo de acceso</string>
+    <string name="action_login">Iniciar sesión</string>
+    <string name="action_go_to_register">¿No tienes cuenta? Regístrate aquí</string>
+    <string name="action_go_to_forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="toggle_password_visibility">Alternar visibilidad de contraseña</string>
+
+    <!-- Auth: Register -->
+    <string name="register_welcome_title">Crear cuenta de Cliente</string>
+    <string name="register_welcome_subtitle">Únete al Don Club y acumula puntos en cada compra</string>
+    <string name="label_name">Nombre completo</string>
+    <string name="placeholder_name">Juan Pérez</string>
+    <string name="label_phone">Teléfono celular</string>
+    <string name="placeholder_phone">3312345678</string>
+    <string name="label_confirm_password">Confirmar contraseña</string>
+    <string name="action_register">Crear mi cuenta</string>
+    <string name="action_already_have_account">¿Ya tienes cuenta? Inicia sesión</string>
+
+    <!-- Auth: Forgot Password -->
+    <string name="forgot_password_welcome_title">Recuperar contraseña</string>
+    <string name="forgot_password_welcome_subtitle">Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña</string>
+    <string name="action_send_reset">Enviar instrucciones</string>
+    <string name="reset_sent_title">¡Correo enviado!</string>
+    <string name="reset_sent_message">Hemos enviado las instrucciones a tu correo electrónico. Revisa tu bandeja de entrada.</string>
+    <string name="action_back_to_login">Volver al inicio de sesión</string>
+
+    <!-- Auth: Errors & Messages -->
+    <string name="error_empty_email">Ingresa tu correo electrónico</string>
+    <string name="error_invalid_email">Ingresa un correo electrónico válido</string>
+    <string name="error_empty_password">Ingresa tu contraseña</string>
+    <string name="error_short_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_empty_name">Ingresa tu nombre completo</string>
+    <string name="error_empty_phone">Ingresa tu número telefónico</string>
+    <string name="error_invalid_phone">El teléfono debe contener 10 dígitos</string>
+    <string name="error_passwords_mismatch">Las contraseñas no coinciden</string>
+    <string name="register_success_msg">Cuenta creada con éxito</string>
 
     <!-- Notification channels & messages -->
     <string name="notification_channel_order_status_name">Estados de pedido</string>
@@ -152,4 +209,39 @@
     <string name="profile_recent_orders_title">Pedidos recientes</string>
     <string name="profile_track_order_action">Rastrear</string>
     <string name="profile_sign_out_action">Cerrar sesión</string>
+
+    <!-- Menu Screen -->
+    <string name="menu_title">Nuestro Menú Gourmet</string>
+    <string name="menu_search_placeholder">Buscar donas, bebidas...</string>
+    <string name="menu_all_categories">Todos</string>
+    <string name="menu_all_seasons">Todas las temporadas</string>
+    <string name="menu_no_products_found">No se encontraron donas para esta búsqueda o filtro.</string>
+    <string name="menu_add_to_cart_success">¡%1$s agregada al carrito!</string>
+
+    <!-- Cart & Checkout Screen -->
+    <string name="cart_title">Tu Pedido</string>
+    <string name="cart_empty_title">Tu carrito está vacío</string>
+    <string name="cart_empty_subtitle">Agrega deliciosas donas desde nuestro menú para realizar tu pedido.</string>
+    <string name="cart_go_to_menu">Explorar menú</string>
+    <string name="cart_items_section">Productos seleccionados</string>
+    <string name="cart_remove_item">Eliminar</string>
+    <string name="cart_coupon_section">Cupón de descuento</string>
+    <string name="cart_scan_qr_button">Escanear QR</string>
+    <string name="cart_manual_coupon_placeholder">Código de cupón</string>
+    <string name="cart_apply_coupon">Aplicar</string>
+    <string name="cart_coupon_applied">Cupón: %1$d%% desc. (%2$s)</string>
+    <string name="cart_remove_coupon">Quitar</string>
+    <string name="cart_fulfillment_section">Modalidad de entrega</string>
+    <string name="cart_fulfillment_pickup">Recoger en sucursal</string>
+    <string name="cart_fulfillment_delivery">Envío a domicilio</string>
+    <string name="cart_delivery_address_label">Dirección de entrega</string>
+    <string name="cart_delivery_address_placeholder">Calle, número, colonia y ciudad...</string>
+    <string name="cart_summary_section">Resumen del pedido</string>
+    <string name="cart_subtotal">Subtotal</string>
+    <string name="cart_discount">Descuento</string>
+    <string name="cart_total">Total a pagar</string>
+    <string name="cart_confirm_order">Confirmar pedido (%1$s)</string>
+    <string name="cart_qr_scanner_title">Escanear Código QR de Cupón</string>
+    <string name="cart_camera_permission_denied">Permiso de cámara necesario para escanear el código QR.</string>
+    <string name="cart_grant_camera">Activar cámara</string>
 </resources>
