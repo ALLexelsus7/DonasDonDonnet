@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -36,6 +37,12 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+
+ksp {
+  arg("room.schemaLocation",
+    "$projectDir/schemas")
 }
 
 dependencies {
@@ -89,6 +96,14 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.google.mlkit.barcode.scanning)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+
+    // .await() para Tasks de Firebase
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Testing & Tooling
     testImplementation(libs.junit)
