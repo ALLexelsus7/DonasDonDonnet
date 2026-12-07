@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -72,6 +73,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.donasdondonnet.R
+import com.example.donasdondonnet.domain.model.FulfillmentType
 import com.example.donasdondonnet.domain.model.OrderStatus
 import com.example.donasdondonnet.ui.theme.DonasDonDonnetTheme
 import org.koin.androidx.compose.koinViewModel
@@ -154,8 +156,18 @@ fun OrderTrackingRoute(
             },
             onToggleRouteSimulation = viewModel::onToggleRouteSimulation,
             onOpenExternalMaps = {
-                val target = uiState.routeSummary.branchLocation
-                val label = Uri.encode(context.getString(R.string.tracking_map_branch_title))
+                val isDelivery = uiState.fulfillmentType == FulfillmentType.DELIVERY
+                val target = if (isDelivery) {
+                    uiState.routeSummary.destinationLocation
+                } else {
+                    uiState.routeSummary.branchLocation
+                }
+                val labelText = if (isDelivery && uiState.deliveryAddress.isNotBlank()) {
+                    uiState.deliveryAddress
+                } else {
+                    context.getString(R.string.tracking_map_branch_title)
+                }
+                val label = Uri.encode(labelText)
                 val geoUri = "geo:${target.latitude},${target.longitude}?q=${target.latitude},${target.longitude}($label)".toUri()
                 val intent = Intent(Intent.ACTION_VIEW, geoUri)
                 runCatching {
@@ -188,9 +200,10 @@ fun OrderTrackingScreen(
     onAdvanceAndNotifyStatus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isDelivery = uiState.fulfillmentType == FulfillmentType.DELIVERY
     var isMapFullScreen by rememberSaveable { mutableStateOf(false) }
 
-    if (isMapFullScreen) {
+    if (isDelivery && isMapFullScreen) {
         FullScreenTrackingMapDialog(
             uiState = uiState,
             onDismiss = { isMapFullScreen = false },
@@ -218,127 +231,137 @@ fun OrderTrackingScreen(
 
             item {
                 EtaHighlightCard(
+                    fulfillmentType = uiState.fulfillmentType,
                     status = uiState.status,
                     estimatedMinutes = uiState.routeSummary.estimatedMinutes,
                     distanceKm = uiState.routeSummary.distanceKm,
                 )
             }
 
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(276.dp),
-                    shape = MaterialTheme.shapes.large,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                ) {
-                    if (!isMapFullScreen) {
-                        OrderTrackingMapView(
-                            routeSummary = uiState.routeSummary,
-                            userLocation = uiState.userLocation,
-                            deliveryAddress = uiState.deliveryAddress,
-                            isFullScreen = false,
-                            onToggleFullScreen = { isMapFullScreen = true },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = onToggleRouteSimulation,
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.medium,
-                    ) {
-                        Icon(
-                            imageVector = if (uiState.isSimulatingRoute) {
-                                Icons.Outlined.Pause
-                            } else {
-                                Icons.Outlined.PlayArrow
-                            },
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(
-                                if (uiState.isSimulatingRoute) {
-                                    R.string.tracking_simulate_route_stop
-                                } else {
-                                    R.string.tracking_simulate_route_start
-                                },
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-
-                    OutlinedButton(
-                        onClick = onOpenExternalMaps,
-                        modifier = Modifier.weight(1f),
-                        shape = MaterialTheme.shapes.medium,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Directions,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.tracking_open_external_maps),
-                            style = MaterialTheme.typography.labelMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
-
-            if (!uiState.hasLocationPermission) {
-                item {
-                    LocationPermissionCard(onGrantClick = onRequestLocationPermission)
-                }
-            }
-
-            if (uiState.isCourierNearby && uiState.status == OrderStatus.ON_THE_WAY) {
+            if (isDelivery) {
                 item {
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.medium,
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(276.dp),
+                        shape = MaterialTheme.shapes.large,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.LocationOn,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(R.string.tracking_geofence_near),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        if (!isMapFullScreen) {
+                            OrderTrackingMapView(
+                                routeSummary = uiState.routeSummary,
+                                userLocation = uiState.userLocation,
+                                deliveryAddress = uiState.deliveryAddress,
+                                isFullScreen = false,
+                                onToggleFullScreen = { isMapFullScreen = true },
+                                modifier = Modifier.fillMaxSize(),
                             )
                         }
                     }
                 }
-            }
 
-            item {
-                CourierInfoCard(deliveryAddress = uiState.deliveryAddress)
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        FilledTonalButton(
+                            onClick = onToggleRouteSimulation,
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.shapes.medium,
+                        ) {
+                            Icon(
+                                imageVector = if (uiState.isSimulatingRoute) {
+                                    Icons.Outlined.Pause
+                                } else {
+                                    Icons.Outlined.PlayArrow
+                                },
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(
+                                    if (uiState.isSimulatingRoute) {
+                                        R.string.tracking_simulate_route_stop
+                                    } else {
+                                        R.string.tracking_simulate_route_start
+                                    },
+                                ),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = onOpenExternalMaps,
+                            modifier = Modifier.weight(1f),
+                            shape = MaterialTheme.shapes.medium,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Directions,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.tracking_open_external_maps),
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+
+                if (!uiState.hasLocationPermission) {
+                    item {
+                        LocationPermissionCard(onGrantClick = onRequestLocationPermission)
+                    }
+                }
+
+                if (uiState.isCourierNearby && uiState.status == OrderStatus.ON_THE_WAY) {
+                    item {
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            ),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LocationOn,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(R.string.tracking_geofence_near),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item {
+                    CourierInfoCard(deliveryAddress = uiState.deliveryAddress)
+                }
+            } else {
+                item {
+                    PickupBranchCard(
+                        orderNumber = uiState.orderNumber,
+                        onOpenBranchMaps = onOpenExternalMaps,
+                    )
+                }
             }
 
             item {
@@ -383,7 +406,10 @@ fun OrderTrackingScreen(
             }
 
             item {
-                OrderStatusTimelineCard(steps = uiState.timelineSteps)
+                OrderStatusTimelineCard(
+                    steps = uiState.timelineSteps,
+                    fulfillmentType = uiState.fulfillmentType,
+                )
             }
         }
     }
@@ -580,10 +606,12 @@ private fun TrackingTopBar(
 
 @Composable
 private fun EtaHighlightCard(
+    fulfillmentType: FulfillmentType,
     status: OrderStatus,
     estimatedMinutes: Int,
     distanceKm: Double,
 ) {
+    val isPickup = fulfillmentType == FulfillmentType.PICKUP
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
@@ -605,7 +633,7 @@ private fun EtaHighlightCard(
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.AccessTime,
+                    imageVector = if (isPickup) Icons.Outlined.Storefront else Icons.Outlined.AccessTime,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -613,24 +641,106 @@ private fun EtaHighlightCard(
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.tracking_eta_label),
+                    text = stringResource(
+                        if (isPickup) R.string.tracking_pickup_eta_label else R.string.tracking_eta_label,
+                    ),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
                 Text(
-                    text = if (status == OrderStatus.DELIVERED) {
-                        stringResource(R.string.tracking_eta_arrived)
-                    } else {
-                        stringResource(R.string.tracking_eta_minutes, estimatedMinutes)
+                    text = when {
+                        status == OrderStatus.DELIVERED -> stringResource(R.string.tracking_eta_arrived)
+                        isPickup && status == OrderStatus.READY -> stringResource(R.string.tracking_pickup_eta_ready)
+                        isPickup -> stringResource(R.string.tracking_eta_minutes, 12)
+                        else -> stringResource(R.string.tracking_eta_minutes, estimatedMinutes)
                     },
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = stringResource(R.string.tracking_distance_format, distanceKm),
+                    text = if (isPickup) {
+                        stringResource(R.string.tracking_pickup_branch_hint)
+                    } else {
+                        stringResource(R.string.tracking_distance_format, distanceKm)
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickupBranchCard(
+    orderNumber: String,
+    onOpenBranchMaps: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Storefront,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.tracking_pickup_card_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.tracking_pickup_card_address),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.tracking_pickup_card_instruction, orderNumber),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            OutlinedButton(
+                onClick = onOpenBranchMaps,
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.medium,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Directions,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.tracking_open_external_maps),
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
         }
@@ -729,6 +839,7 @@ private fun CourierInfoCard(
 @Composable
 private fun OrderStatusTimelineCard(
     steps: List<OrderTimelineStepUi>,
+    fulfillmentType: FulfillmentType,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -753,6 +864,7 @@ private fun OrderStatusTimelineCard(
             steps.forEachIndexed { index, step ->
                 TimelineRow(
                     step = step,
+                    fulfillmentType = fulfillmentType,
                     isLast = index == steps.lastIndex,
                 )
             }
@@ -763,12 +875,17 @@ private fun OrderStatusTimelineCard(
 @Composable
 private fun TimelineRow(
     step: OrderTimelineStepUi,
+    fulfillmentType: FulfillmentType,
     isLast: Boolean,
 ) {
     val labelRes = when (step.type) {
         TimelineStepType.PENDING -> R.string.tracking_step_pending
         TimelineStepType.BAKING -> R.string.tracking_step_baking
-        TimelineStepType.ON_THE_WAY -> R.string.tracking_step_on_the_way
+        TimelineStepType.ON_THE_WAY -> if (fulfillmentType == FulfillmentType.PICKUP) {
+            R.string.tracking_step_ready_for_pickup
+        } else {
+            R.string.tracking_step_on_the_way
+        }
         TimelineStepType.DELIVERED -> R.string.tracking_step_delivered
     }
 

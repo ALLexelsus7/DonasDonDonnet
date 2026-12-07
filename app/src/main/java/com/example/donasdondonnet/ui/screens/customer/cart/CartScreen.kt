@@ -6,7 +6,9 @@ import android.content.res.Configuration
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,6 +34,8 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.outlined.BakeryDining
 import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.ShoppingBag
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.Button
@@ -40,6 +45,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.example.donasdondonnet.R
 import com.example.donasdondonnet.core.camera.CouponQrScannerDialog
+import com.example.donasdondonnet.core.location.AddressSuggestion
 import com.example.donasdondonnet.domain.model.CartItem
 import com.example.donasdondonnet.domain.model.Coupon
 import com.example.donasdondonnet.domain.model.FulfillmentType
@@ -112,6 +119,8 @@ fun CartRoute(
         onCloseQrScanner = viewModel::onCloseQrScanner,
         onFulfillmentTypeSelected = viewModel::onFulfillmentTypeSelected,
         onDeliveryAddressChanged = viewModel::onDeliveryAddressChanged,
+        onSearchAddress = viewModel::onSearchAddress,
+        onAddressSuggestionSelected = viewModel::onAddressSuggestionSelected,
         onConfirmOrder = viewModel::onConfirmOrder,
         onNavigateToMenu = onNavigateToMenu,
         snackbarHostState = snackbarHostState,
@@ -132,6 +141,8 @@ fun CartScreen(
     onCloseQrScanner: () -> Unit,
     onFulfillmentTypeSelected: (FulfillmentType) -> Unit,
     onDeliveryAddressChanged: (String) -> Unit,
+    onSearchAddress: () -> Unit,
+    onAddressSuggestionSelected: (AddressSuggestion) -> Unit,
     onConfirmOrder: () -> Unit,
     onNavigateToMenu: () -> Unit,
     snackbarHostState: SnackbarHostState,
@@ -339,14 +350,120 @@ fun CartScreen(
                         modifier = Modifier.fillMaxWidth(),
                         label = { Text(stringResource(R.string.cart_delivery_address_label)) },
                         placeholder = { Text(stringResource(R.string.cart_delivery_address_placeholder)) },
+                        trailingIcon = {
+                            if (uiState.isSearchingAddress) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            } else {
+                                IconButton(
+                                    onClick = onSearchAddress,
+                                    enabled = uiState.deliveryAddress.trim().length >= 3,
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Search,
+                                        contentDescription = stringResource(R.string.cart_delivery_search_cd),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                    )
+                                }
+                            }
+                        },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
-                            imeAction = ImeAction.Done,
+                            imeAction = ImeAction.Search,
                         ),
-                        singleLine = false,
-                        maxLines = 3,
+                        keyboardActions = KeyboardActions(
+                            onSearch = { onSearchAddress() },
+                        ),
+                        singleLine = true,
                         shape = MaterialTheme.shapes.medium,
                     )
+
+                    if (uiState.selectedDeliveryLocation != null) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.cart_delivery_location_confirmed),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Medium,
+                            )
+                        }
+                    }
+
+                    if (uiState.addressSearchError != null) {
+                        Text(
+                            text = stringResource(R.string.cart_delivery_location_not_found),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+
+                    if (uiState.addressSuggestions.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = MaterialTheme.shapes.medium,
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                            ),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                uiState.addressSuggestions.forEachIndexed { index, suggestion ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clickable { onAddressSuggestionSelected(suggestion) }
+                                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.LocationOn,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                        Spacer(modifier = Modifier.width(10.dp))
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = suggestion.shortTitle,
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                fontWeight = FontWeight.SemiBold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                            Text(
+                                                text = suggestion.displayName,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                    if (index < uiState.addressSuggestions.lastIndex) {
+                                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -765,6 +882,8 @@ private fun CartScreenLightPreview() {
             onCloseQrScanner = {},
             onFulfillmentTypeSelected = {},
             onDeliveryAddressChanged = {},
+            onSearchAddress = {},
+            onAddressSuggestionSelected = {},
             onConfirmOrder = {},
             onNavigateToMenu = {},
             snackbarHostState = remember { SnackbarHostState() },
@@ -788,6 +907,8 @@ private fun CartScreenDarkPreview() {
             onCloseQrScanner = {},
             onFulfillmentTypeSelected = {},
             onDeliveryAddressChanged = {},
+            onSearchAddress = {},
+            onAddressSuggestionSelected = {},
             onConfirmOrder = {},
             onNavigateToMenu = {},
             snackbarHostState = remember { SnackbarHostState() },

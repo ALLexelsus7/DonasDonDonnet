@@ -28,6 +28,8 @@ val viewModelModule = module {
             orderRepository = get(),
             locationTracker = get(),
             geofenceManager = get(),
+            streetRouteProvider = get(),
+            addressGeocoder = get(),
             localNotificationManager = get(),
             pickupReminderScheduler = get(),
         )

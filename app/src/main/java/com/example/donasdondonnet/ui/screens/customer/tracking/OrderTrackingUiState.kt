@@ -3,6 +3,7 @@ package com.example.donasdondonnet.ui.screens.customer.tracking
 import com.example.donasdondonnet.core.location.LatLngPoint
 import com.example.donasdondonnet.core.location.RoutePolylineHelper
 import com.example.donasdondonnet.core.location.RouteSummary
+import com.example.donasdondonnet.domain.model.FulfillmentType
 import com.example.donasdondonnet.domain.model.OrderStatus
 
 enum class TimelineStepType {
@@ -22,6 +23,7 @@ data class OrderTimelineStepUi(
 data class OrderTrackingUiState(
     val orderId: String = "DD-284",
     val orderNumber: String = "#DD-284",
+    val fulfillmentType: FulfillmentType = FulfillmentType.DELIVERY,
     val status: OrderStatus = OrderStatus.ON_THE_WAY,
     val deliveryAddress: String = "",
     val routeSummary: RouteSummary = RoutePolylineHelper.buildRouteSummary(

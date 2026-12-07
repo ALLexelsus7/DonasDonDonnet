@@ -192,6 +192,7 @@ fun OrderTrackingMapView(
 
     var recenterTrigger by remember { mutableIntStateOf(0) }
     var lastHandledRecenter by remember { mutableIntStateOf(-1) }
+    var hasFittedRealRoute by remember { mutableStateOf(false) }
     var currentTileDark by remember { mutableStateOf<Boolean?>(null) }
     var selectedPin by remember { mutableStateOf<MapPinType?>(null) }
 
@@ -284,10 +285,19 @@ fun OrderTrackingMapView(
                 )
 
                 val geoPoints = routeSummary.polylinePoints.map { it.toGeoPoint() }
+                val routeCasing = Polyline(view).apply {
+                    setPoints(geoPoints)
+                    outlinePaint.color = surfaceArgb
+                    outlinePaint.strokeWidth = 15f
+                    outlinePaint.strokeCap = Paint.Cap.ROUND
+                    outlinePaint.strokeJoin = Paint.Join.ROUND
+                }
+                view.overlays.add(routeCasing)
+
                 val routeLine = Polyline(view).apply {
                     setPoints(geoPoints)
                     outlinePaint.color = primaryArgb
-                    outlinePaint.strokeWidth = 10f
+                    outlinePaint.strokeWidth = 9.5f
                     outlinePaint.strokeCap = Paint.Cap.ROUND
                     outlinePaint.strokeJoin = Paint.Join.ROUND
                 }
@@ -361,8 +371,12 @@ fun OrderTrackingMapView(
                 }
                 view.overlays.add(scaleBarOverlay)
 
-                if (lastHandledRecenter != recenterTrigger && geoPoints.size >= 2) {
+                val shouldAutoFitStreetRoute = routeSummary.isRealStreetRoute && !hasFittedRealRoute
+                if ((lastHandledRecenter != recenterTrigger || shouldAutoFitStreetRoute) && geoPoints.size >= 2) {
                     lastHandledRecenter = recenterTrigger
+                    if (routeSummary.isRealStreetRoute) {
+                        hasFittedRealRoute = true
+                    }
                     val allPoints = buildList {
                         addAll(geoPoints)
                         if (userLocation != null) add(userLocation.toGeoPoint())

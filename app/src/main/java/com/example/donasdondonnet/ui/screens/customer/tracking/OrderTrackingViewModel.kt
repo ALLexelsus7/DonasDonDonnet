@@ -3,11 +3,16 @@ package com.example.donasdondonnet.ui.screens.customer.tracking
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.donasdondonnet.core.alarms.PickupReminderScheduler
+import com.example.donasdondonnet.core.location.AddressGeocoder
 import com.example.donasdondonnet.core.location.GeofenceManager
 import com.example.donasdondonnet.core.location.LatLngPoint
 import com.example.donasdondonnet.core.location.LocationTracker
+import com.example.donasdondonnet.core.location.OsrmRouteProvider
 import com.example.donasdondonnet.core.location.RoutePolylineHelper
+import com.example.donasdondonnet.core.location.StreetRouteProvider
+import com.example.donasdondonnet.core.location.StreetRouteResult
 import com.example.donasdondonnet.core.notifications.LocalNotificationManager
+import com.example.donasdondonnet.domain.model.FulfillmentType
 import com.example.donasdondonnet.domain.model.OrderStatus
 import com.example.donasdondonnet.domain.repository.OrderRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,8 +25,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -43,6 +51,8 @@ class OrderTrackingViewModel(
     private val orderRepository: OrderRepository,
     private val locationTracker: LocationTracker,
     private val geofenceManager: GeofenceManager,
+    private val streetRouteProvider: StreetRouteProvider,
+    private val addressGeocoder: AddressGeocoder,
     private val localNotificationManager: LocalNotificationManager,
     private val pickupReminderScheduler: PickupReminderScheduler,
 ) : ViewModel() {
@@ -57,8 +67,77 @@ class OrderTrackingViewModel(
     private val _events = MutableSharedFlow<OrderTrackingEvent>()
     val events: SharedFlow<OrderTrackingEvent> = _events.asSharedFlow()
 
+    private val orderFlow = orderRepository.observeOrderById(orderId)
+
     private val userLocationFlow = locationPermissionGranted.flatMapLatest { granted ->
         if (granted) locationTracker.observeLocation() else flowOf(null)
+    }
+
+    /**
+     * Geocodes free-text delivery addresses for orders that do not yet carry stored coordinates.
+     */
+    private val geocodedOrderAddressFlow = orderFlow
+        .map { order ->
+            if (order != null &&
+                order.fulfillmentType == FulfillmentType.DELIVERY &&
+                (order.deliveryLat == null || order.deliveryLng == null) &&
+                !order.deliveryAddress.isNullOrBlank()
+            ) {
+                order.deliveryAddress.trim()
+            } else {
+                null
+            }
+        }
+        .distinctUntilChanged()
+        .flatMapLatest { address ->
+            if (address == null) {
+                flowOf<LatLngPoint?>(null)
+            } else {
+                flow {
+                    emit(null)
+                    emit(addressGeocoder.geocodeFirst(address)?.location)
+                }
+            }
+        }
+
+    private val resolvedDestinationFlow = combine(
+        orderFlow,
+        userLocationFlow,
+        geocodedOrderAddressFlow,
+    ) { order, userLocation, geocodedLocation ->
+        val fulfillmentType = order?.fulfillmentType ?: FulfillmentType.DELIVERY
+        if (fulfillmentType == FulfillmentType.PICKUP) {
+            null
+        } else if (order?.deliveryLat != null && order.deliveryLng != null) {
+            LatLngPoint(order.deliveryLat, order.deliveryLng)
+        } else {
+            geocodedLocation ?: userLocation ?: RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
+        }
+    }.distinctUntilChanged { old, new ->
+        when {
+            old == null && new == null -> true
+            old == null || new == null -> false
+            else -> OsrmRouteProvider.cacheKey(RoutePolylineHelper.DEFAULT_BRANCH_LOCATION, old) ==
+                OsrmRouteProvider.cacheKey(RoutePolylineHelper.DEFAULT_BRANCH_LOCATION, new)
+        }
+    }
+
+    private val streetRouteFlow = resolvedDestinationFlow.flatMapLatest { destination ->
+        if (destination == null) {
+            flowOf<StreetRouteResult?>(null)
+        } else {
+            flow {
+                val origin = RoutePolylineHelper.DEFAULT_BRANCH_LOCATION
+                val cached = streetRouteProvider.getCachedRoute(origin, destination)
+                emit(cached)
+                if (cached == null) {
+                    val fetched = streetRouteProvider.getDrivingRoute(origin, destination)
+                    if (fetched != null) {
+                        emit(fetched)
+                    }
+                }
+            }
+        }
     }
 
     private val controlsFlow = combine(
@@ -78,29 +157,33 @@ class OrderTrackingViewModel(
     }
 
     val uiState: StateFlow<OrderTrackingUiState> = combine(
-        orderRepository.observeOrderById(orderId),
+        orderFlow,
         orderRepository.observeOrderStatusHistory(orderId),
         controlsFlow,
-    ) { order, history, controls ->
+        resolvedDestinationFlow,
+        streetRouteFlow,
+    ) { order, history, controls, resolvedDestination, streetRoute ->
+        val fulfillmentType = order?.fulfillmentType ?: FulfillmentType.DELIVERY
         val status = order?.status ?: OrderStatus.ON_THE_WAY
         val orderNumber = order?.orderNumber ?: "#$orderId"
-        val destination = if (order?.deliveryLat != null && order.deliveryLng != null) {
-            LatLngPoint(order.deliveryLat, order.deliveryLng)
-        } else {
-            controls.userLocation ?: RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
-        }
+        val destination = resolvedDestination ?: RoutePolylineHelper.DEFAULT_CUSTOMER_DESTINATION
 
         val routeSummary = RoutePolylineHelper.buildRouteSummary(
             destination = destination,
             status = status,
-            progressOverride = controls.simulatedProgress,
+            progressOverride = if (fulfillmentType == FulfillmentType.DELIVERY) controls.simulatedProgress else null,
+            streetRoute = streetRoute,
         )
 
-        val proximityTarget = controls.userLocation ?: destination
-        val isNearby = geofenceManager.isWithinGeofence(
-            currentLocation = routeSummary.courierLocation,
-            targetCenter = proximityTarget,
-        )
+        val isNearby = if (fulfillmentType == FulfillmentType.DELIVERY) {
+            val proximityTarget = controls.userLocation ?: destination
+            geofenceManager.isWithinGeofence(
+                currentLocation = routeSummary.courierLocation,
+                targetCenter = proximityTarget,
+            )
+        } else {
+            false
+        }
         if (isNearby && !proximityNotified && status == OrderStatus.ON_THE_WAY) {
             proximityNotified = true
             localNotificationManager.showProximityNotification(orderNumber)
@@ -114,6 +197,7 @@ class OrderTrackingViewModel(
         OrderTrackingUiState(
             orderId = order?.id ?: orderId,
             orderNumber = orderNumber,
+            fulfillmentType = fulfillmentType,
             status = status,
             deliveryAddress = order?.deliveryAddress.orEmpty(),
             routeSummary = routeSummary,
@@ -139,6 +223,8 @@ class OrderTrackingViewModel(
     }
 
     fun onToggleRouteSimulation() {
+        if (uiState.value.fulfillmentType != FulfillmentType.DELIVERY) return
+
         if (isSimulatingRoute.value) {
             stopSimulation(clearProgress = false)
             return
@@ -157,16 +243,16 @@ class OrderTrackingViewModel(
             }
 
             isSimulatingRoute.value = true
-            val startProgress = (simulatedProgress.value ?: 0.12).let { value ->
-                if (value >= 0.98) 0.12 else value
+            val startProgress = (simulatedProgress.value ?: 0.08).let { value ->
+                if (value >= 0.98) 0.08 else value
             }
-            val totalSteps = 18
+            val totalSteps = 30
             val startStep = (startProgress * totalSteps).toInt().coerceIn(0, totalSteps - 1)
 
             for (step in startStep..totalSteps) {
                 simulatedProgress.value = step.toDouble() / totalSteps.toDouble()
                 if (step < totalSteps) {
-                    delay(550.milliseconds)
+                    delay(400.milliseconds)
                 }
             }
 
@@ -209,9 +295,10 @@ class OrderTrackingViewModel(
                 return@launch
             }
             val current = uiState.value
+            val isPickup = current.fulfillmentType == FulfillmentType.PICKUP
             val nextStatus = when (current.status) {
                 OrderStatus.PENDING -> OrderStatus.BAKING
-                OrderStatus.BAKING -> OrderStatus.ON_THE_WAY
+                OrderStatus.BAKING -> if (isPickup) OrderStatus.READY else OrderStatus.ON_THE_WAY
                 OrderStatus.READY, OrderStatus.ON_THE_WAY -> OrderStatus.DELIVERED
                 OrderStatus.DELIVERED, OrderStatus.CANCELLED -> OrderStatus.BAKING
             }
