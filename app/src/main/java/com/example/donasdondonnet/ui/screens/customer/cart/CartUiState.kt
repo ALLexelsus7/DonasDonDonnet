@@ -1,5 +1,7 @@
 package com.example.donasdondonnet.ui.screens.customer.cart
 
+import com.example.donasdondonnet.core.location.AddressSuggestion
+import com.example.donasdondonnet.core.location.LatLngPoint
 import com.example.donasdondonnet.domain.model.CartItem
 import com.example.donasdondonnet.domain.model.Coupon
 import com.example.donasdondonnet.domain.model.FulfillmentType
@@ -12,6 +14,10 @@ data class CartUiState(
     val manualCouponCode: String = "",
     val fulfillmentType: FulfillmentType = FulfillmentType.PICKUP,
     val deliveryAddress: String = "",
+    val selectedDeliveryLocation: LatLngPoint? = null,
+    val addressSuggestions: List<AddressSuggestion> = emptyList(),
+    val isSearchingAddress: Boolean = false,
+    val addressSearchError: String? = null,
     val subtotal: Double = 0.0,
     val discountAmount: Double = 0.0,
     val totalAmount: Double = 0.0,

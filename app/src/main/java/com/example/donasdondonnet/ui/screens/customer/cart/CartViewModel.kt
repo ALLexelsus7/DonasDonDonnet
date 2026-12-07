@@ -2,6 +2,8 @@ package com.example.donasdondonnet.ui.screens.customer.cart
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.donasdondonnet.core.location.AddressGeocoder
+import com.example.donasdondonnet.core.location.AddressSuggestion
 import com.example.donasdondonnet.core.media.OrderJinglePlayer
 import com.example.donasdondonnet.domain.model.FulfillmentType
 import com.example.donasdondonnet.domain.model.Order
@@ -10,7 +12,9 @@ import com.example.donasdondonnet.domain.model.OrderStatus
 import com.example.donasdondonnet.domain.repository.AuthRepository
 import com.example.donasdondonnet.domain.repository.CartRepository
 import com.example.donasdondonnet.domain.repository.OrderRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,12 +27,14 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 class CartViewModel(
     private val cartRepository: CartRepository,
     private val orderRepository: OrderRepository,
     private val authRepository: AuthRepository,
     private val orderJinglePlayer: OrderJinglePlayer,
+    private val addressGeocoder: AddressGeocoder,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CartUiState())
@@ -36,6 +42,8 @@ class CartViewModel(
 
     private val _events = Channel<CartEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
+
+    private var addressSearchJob: Job? = null
 
     init {
         observeCart()
@@ -136,11 +144,88 @@ class CartViewModel(
     }
 
     fun onFulfillmentTypeSelected(type: FulfillmentType) {
-        _uiState.update { it.copy(fulfillmentType = type) }
+        if (type == FulfillmentType.PICKUP) {
+            addressSearchJob?.cancel()
+            _uiState.update {
+                it.copy(
+                    fulfillmentType = type,
+                    addressSuggestions = emptyList(),
+                    isSearchingAddress = false,
+                    addressSearchError = null,
+                    errorMessage = null,
+                )
+            }
+        } else {
+            _uiState.update { it.copy(fulfillmentType = type, errorMessage = null) }
+        }
     }
 
     fun onDeliveryAddressChanged(address: String) {
-        _uiState.update { it.copy(deliveryAddress = address) }
+        _uiState.update {
+            it.copy(
+                deliveryAddress = address,
+                selectedDeliveryLocation = null,
+                addressSearchError = null,
+                errorMessage = null,
+            )
+        }
+        scheduleAddressSearch(query = address, immediate = false)
+    }
+
+    fun onSearchAddress() {
+        scheduleAddressSearch(query = _uiState.value.deliveryAddress, immediate = true)
+    }
+
+    fun onAddressSuggestionSelected(suggestion: AddressSuggestion) {
+        addressSearchJob?.cancel()
+        _uiState.update {
+            it.copy(
+                deliveryAddress = suggestion.displayName,
+                selectedDeliveryLocation = suggestion.location,
+                addressSuggestions = emptyList(),
+                isSearchingAddress = false,
+                addressSearchError = null,
+                errorMessage = null,
+            )
+        }
+    }
+
+    private fun scheduleAddressSearch(query: String, immediate: Boolean) {
+        addressSearchJob?.cancel()
+        val trimmed = query.trim()
+        if (trimmed.length < 3) {
+            _uiState.update {
+                it.copy(
+                    addressSuggestions = emptyList(),
+                    isSearchingAddress = false,
+                    addressSearchError = null,
+                )
+            }
+            return
+        }
+
+        addressSearchJob = viewModelScope.launch {
+            if (!immediate) {
+                delay(550.milliseconds)
+            }
+            _uiState.update { it.copy(isSearchingAddress = true, addressSearchError = null) }
+            val results = addressGeocoder.searchPlaces(trimmed, limit = 4)
+            _uiState.update { state ->
+                if (state.deliveryAddress.trim() != trimmed) {
+                    state
+                } else {
+                    state.copy(
+                        addressSuggestions = results,
+                        isSearchingAddress = false,
+                        addressSearchError = if (results.isEmpty() && immediate) {
+                            "not_found"
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
     }
 
     fun onConfirmOrder() {
@@ -158,9 +243,43 @@ class CartViewModel(
             return
         }
 
-        _uiState.update { it.copy(isSubmittingOrder = true, errorMessage = null) }
+        _uiState.update { it.copy(isSubmittingOrder = true, errorMessage = null, addressSearchError = null) }
 
         viewModelScope.launch {
+            var resolvedAddress: String? = null
+            var resolvedLat: Double? = null
+            var resolvedLng: Double? = null
+
+            if (state.fulfillmentType == FulfillmentType.DELIVERY) {
+                val existingPoint = state.selectedDeliveryLocation
+                if (existingPoint != null) {
+                    resolvedAddress = state.deliveryAddress.trim()
+                    resolvedLat = existingPoint.latitude
+                    resolvedLng = existingPoint.longitude
+                } else {
+                    val geocoded = addressGeocoder.geocodeFirst(state.deliveryAddress.trim())
+                    if (geocoded == null) {
+                        _uiState.update {
+                            it.copy(
+                                isSubmittingOrder = false,
+                                addressSearchError = "not_found",
+                            )
+                        }
+                        return@launch
+                    }
+                    resolvedAddress = geocoded.displayName
+                    resolvedLat = geocoded.location.latitude
+                    resolvedLng = geocoded.location.longitude
+                    _uiState.update {
+                        it.copy(
+                            deliveryAddress = geocoded.displayName,
+                            selectedDeliveryLocation = geocoded.location,
+                            addressSuggestions = emptyList(),
+                        )
+                    }
+                }
+            }
+
             val userId = state.currentUser?.id ?: "anonymous_user"
             val orderId = "DD-${(1000..9999).random()}"
             val businessDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
@@ -188,7 +307,9 @@ class CartViewModel(
                 subtotal = state.subtotal,
                 discountAmount = state.discountAmount,
                 totalAmount = state.totalAmount,
-                deliveryAddress = if (state.fulfillmentType == FulfillmentType.DELIVERY) state.deliveryAddress else null,
+                deliveryAddress = resolvedAddress,
+                deliveryLat = resolvedLat,
+                deliveryLng = resolvedLng,
                 items = orderItems,
             )
 
@@ -198,7 +319,14 @@ class CartViewModel(
                 orderJinglePlayer.playConfirmationJingle()
                 cartRepository.clearCoupon()
                 cartRepository.clearCart()
-                _uiState.update { it.copy(isSubmittingOrder = false) }
+                _uiState.update {
+                    it.copy(
+                        isSubmittingOrder = false,
+                        deliveryAddress = "",
+                        selectedDeliveryLocation = null,
+                        addressSuggestions = emptyList(),
+                    )
+                }
                 _events.send(CartEvent.OrderSuccess(createdOrder.id))
             }.onFailure { exc ->
                 val errorMsg = exc.localizedMessage ?: "Error al procesar el pedido"

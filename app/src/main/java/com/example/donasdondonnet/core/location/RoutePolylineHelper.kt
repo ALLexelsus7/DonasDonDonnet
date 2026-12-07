@@ -29,8 +29,10 @@ object RoutePolylineHelper {
         status: OrderStatus,
         branch: LatLngPoint = DEFAULT_BRANCH_LOCATION,
         progressOverride: Double? = null,
+        streetRoute: StreetRouteResult? = null,
     ): RouteSummary {
-        val polyline = buildPolylinePoints(branch, destination)
+        val validStreetRoute = streetRoute?.takeIf { it.polylinePoints.size >= 2 }
+        val polyline = validStreetRoute?.polylinePoints ?: buildPolylinePoints(branch, destination)
         val progress = progressOverride?.coerceIn(0.0, 1.0) ?: when (status) {
             OrderStatus.PENDING -> 0.0
             OrderStatus.BAKING -> 0.08
@@ -40,12 +42,30 @@ object RoutePolylineHelper {
             OrderStatus.CANCELLED -> 0.0
         }
         val courier = pointAlongPolyline(polyline, progress)
-        val totalDistanceKm = calculateDistanceKm(branch, destination)
-        val remainingKm = calculateDistanceKm(courier, destination).coerceAtLeast(0.0)
-        // Average urban courier speed ~18 km/h
+
+        val totalDistanceKm = if (validStreetRoute != null && validStreetRoute.distanceMeters > 0.0) {
+            validStreetRoute.distanceMeters / 1000.0
+        } else {
+            calculateDistanceKm(branch, destination)
+        }
+        val remainingKm = if (validStreetRoute != null) {
+            (totalDistanceKm * (1.0 - progress)).coerceAtLeast(0.0)
+        } else {
+            calculateDistanceKm(courier, destination).coerceAtLeast(0.0)
+        }
+
         val etaMinutes = when {
             status == OrderStatus.DELIVERED || status == OrderStatus.CANCELLED -> 0
             progressOverride != null && progress >= 0.98 -> 0
+            validStreetRoute != null && validStreetRoute.durationSeconds > 0.0 -> {
+                val remainingMinutes = (validStreetRoute.durationSeconds / 60.0) * (1.0 - progress)
+                if (progressOverride != null) {
+                    remainingMinutes.roundToInt().coerceAtLeast(1)
+                } else {
+                    remainingMinutes.roundToInt().coerceAtLeast(2)
+                }
+            }
+            // Fallback average urban courier speed ~18 km/h when offline
             progressOverride != null -> ((remainingKm / 18.0) * 60.0).roundToInt().coerceAtLeast(1)
             else -> ((totalDistanceKm * (1.0 - progress) / 18.0) * 60.0).roundToInt().coerceAtLeast(3)
         }
@@ -57,12 +77,13 @@ object RoutePolylineHelper {
             polylinePoints = polyline,
             distanceKm = if (progressOverride != null) remainingKm else totalDistanceKm,
             estimatedMinutes = etaMinutes,
+            isRealStreetRoute = validStreetRoute != null,
         )
     }
 
     /**
-     * Generates a smooth multi-waypoint urban route between origin and destination
-     * without requiring a paid Directions API key.
+     * Generates a fallback multi-waypoint route between origin and destination
+     * used while the real OSRM street route is loading or when offline.
      */
     fun buildPolylinePoints(
         origin: LatLngPoint,
@@ -100,17 +121,37 @@ object RoutePolylineHelper {
         return 2 * earthRadiusKm * asin(sqrt(h.coerceIn(0.0, 1.0)))
     }
 
-    private fun pointAlongPolyline(points: List<LatLngPoint>, progress: Double): LatLngPoint {
+    /**
+     * Interpolates a point at [progress] (0.0..1.0) using cumulative geodesic arc-length
+     * so the courier moves at constant speed across both short corners and long avenues.
+     */
+    internal fun pointAlongPolyline(points: List<LatLngPoint>, progress: Double): LatLngPoint {
         if (points.size <= 1) return points.first()
         val clamped = progress.coerceIn(0.0, 1.0)
-        val scaled = clamped * (points.size - 1)
-        val index = scaled.toInt().coerceAtMost(points.size - 2)
-        val localT = scaled - index
-        val start = points[index]
-        val end = points[index + 1]
-        return LatLngPoint(
-            latitude = start.latitude + (end.latitude - start.latitude) * localT,
-            longitude = start.longitude + (end.longitude - start.longitude) * localT,
-        )
+        if (clamped <= 0.0) return points.first()
+        if (clamped >= 1.0) return points.last()
+
+        val segmentLengths = DoubleArray(points.size - 1) { index ->
+            calculateDistanceKm(points[index], points[index + 1])
+        }
+        val totalLength = segmentLengths.sum()
+        if (totalLength <= 0.0) return points.first()
+
+        val targetDistance = totalLength * clamped
+        var accumulated = 0.0
+        for (i in segmentLengths.indices) {
+            val segLen = segmentLengths[i]
+            if (accumulated + segLen >= targetDistance && segLen > 0.0) {
+                val localT = ((targetDistance - accumulated) / segLen).coerceIn(0.0, 1.0)
+                val start = points[i]
+                val end = points[i + 1]
+                return LatLngPoint(
+                    latitude = start.latitude + (end.latitude - start.latitude) * localT,
+                    longitude = start.longitude + (end.longitude - start.longitude) * localT,
+                )
+            }
+            accumulated += segLen
+        }
+        return points.last()
     }
 }
