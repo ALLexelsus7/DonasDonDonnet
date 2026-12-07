@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dona monocroma (anillo con chispas recortadas).
+    Se usa como ícono pequeño de las notificaciones y como ícono temático (Android 13+).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2,12a10,10 0,1 0,20 0a10,10 0,1 0,-20 0Z
+            M8.4,12a3.6,3.6 0,1 0,7.2 0a3.6,3.6 0,1 0,-7.2 0Z
+            M11.1,5.2a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z
+            M16.99,8.6a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z
+            M16.99,15.4a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z
+            M5.21,15.4a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z
+            M5.21,8.6a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z
+            M11.1,18.8a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0Z" />
+</vector>

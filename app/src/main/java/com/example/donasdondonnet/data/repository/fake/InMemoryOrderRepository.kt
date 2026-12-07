@@ -94,6 +94,9 @@ class InMemoryOrderRepository : OrderRepository {
     override fun observeAllActiveOrders(): Flow<List<Order>> =
         orders.map { list -> list.filterNot { it.status == OrderStatus.DELIVERED || it.status == OrderStatus.CANCELLED } }
 
+    override fun observeOrdersByBusinessDate(businessDate: String): Flow<List<Order>> =
+        orders.map { list -> list.filter { it.businessDate == businessDate }.sortedBy { it.createdAt } }
+
     override fun observeOrderById(orderId: String): Flow<Order?> =
         orders.map { list -> list.firstOrNull { it.id == orderId } ?: list.firstOrNull() }
 
@@ -144,6 +147,11 @@ class InMemoryOrderRepository : OrderRepository {
     }
 
     override suspend fun attachDeliveryEvidence(orderId: String, localPhotoUri: String): Result<String> {
+        orders.update { list ->
+            list.map { order ->
+                if (order.id == orderId) order.copy(deliveryEvidenceUri = localPhotoUri) else order
+            }
+        }
         return Result.success(localPhotoUri)
     }
 }

@@ -8,4 +8,6 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="donas_splash_background">#FFFFF8E1</color>
+    <!-- Cream of the logo badge, so the donut art blends into the icon and splash. -->
+    <color name="donas_icon_background">#FFF0E9D7</color>
 </resources>

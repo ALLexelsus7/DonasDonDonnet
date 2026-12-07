@@ -44,4 +44,8 @@ sealed interface AppRoute {
 
     @Serializable
     data object StaffProfile : AppRoute
+
+    /** Bloque 4: alta (productId = null) o edición de un producto del catálogo. */
+    @Serializable
+    data class StaffProductEditor(val productId: String? = null) : AppRoute
 }

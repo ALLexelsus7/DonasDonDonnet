@@ -38,7 +38,8 @@ fun OrderWithDetails.toDomain(
         id = it.id.toString(), orderId = orderDomainId, productId = it.productId.toString(),
         productTitle = titles[it.productId].orEmpty(), quantity = it.quantity, unitPrice = it.unitPrice
       )
-    }
+    },
+    deliveryEvidenceUri = order.deliveryEvidenceUri
   )
 }
 

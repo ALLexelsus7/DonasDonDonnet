@@ -5,6 +5,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.donasdondonnet.data.local.dao.CartDao
 import com.example.donasdondonnet.data.local.dao.CatalogDao
 import com.example.donasdondonnet.data.local.dao.CouponDao
@@ -27,7 +29,7 @@ import com.example.donasdondonnet.data.local.entity.*
     // Extra solo local (carrito)
     CartItemEntity::class
   ],
-  version = 1,
+  version = 2,
   exportSchema = true
 )
 @TypeConverters(Converters::class)
@@ -44,6 +46,13 @@ abstract class AppDatabase : RoomDatabase() {
     const val NAME = "donas_don_donnet.db"
     @Volatile private var INSTANCE: AppDatabase? = null
 
+    /** v1 -> v2 (Bloque 4): columna para la foto de evidencia de entrega. No borra datos. */
+    val MIGRATION_1_2 = object : Migration(1, 2) {
+      override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE orders ADD COLUMN deliveryEvidenceUri TEXT")
+      }
+    }
+
     /** Singleton. Hilt/Koin deben llamar a esta función (el seeder necesita la misma instancia). */
     fun getInstance(context: Context): AppDatabase =
       INSTANCE ?: synchronized(this) {
@@ -53,6 +62,7 @@ abstract class AppDatabase : RoomDatabase() {
     private fun build(appContext: Context): AppDatabase =
       Room.databaseBuilder(appContext, AppDatabase::class.java, NAME)
         .addCallback(DatabaseSeeder { getInstance(appContext) })
+        .addMigrations(MIGRATION_1_2)
         .fallbackToDestructiveMigration(dropAllTables = true) // solo desarrollo
         .build()
   }

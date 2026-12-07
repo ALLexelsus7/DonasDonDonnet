@@ -1,7 +1,9 @@
 package com.example.donasdondonnet.core.notifications
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -50,6 +52,17 @@ class LocalNotificationManager(
         )
     }
 
+    /** Bloque 4: promoción del día (enviada por el personal o por FCM desde la consola). */
+    fun showPromotionNotification(promotionId: String, title: String, body: String): Boolean {
+        return notify(
+            channelId = NotificationChannels.PROMOTIONS_ID,
+            notificationId = ("promo_$promotionId").hashCode(),
+            title = title,
+            body = body,
+            priority = NotificationCompat.PRIORITY_DEFAULT,
+        )
+    }
+
     fun showProximityNotification(orderNumber: String): Boolean {
         return notify(
             channelId = NotificationChannels.ORDER_STATUS_ID,
@@ -64,17 +77,20 @@ class LocalNotificationManager(
         notificationId: Int,
         title: String,
         body: String,
+        priority: Int = NotificationCompat.PRIORITY_HIGH,
     ): Boolean {
         if (!hasNotificationPermission()) return false
 
         NotificationChannels.registerAll(context)
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            // Ícono monocromo de dona: el de la app (a color) se veía como un círculo sólido.
+            .setSmallIcon(R.drawable.ic_donut)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setPriority(priority)
+            .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
 
@@ -84,5 +100,18 @@ class LocalNotificationManager(
         } catch (_: SecurityException) {
             false
         }
+    }
+
+    /** Al tocar la notificación se abre (o regresa a) la app. */
+    private fun openAppIntent(): PendingIntent? {
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            ?: return null
+        return PendingIntent.getActivity(
+            context,
+            0,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 }

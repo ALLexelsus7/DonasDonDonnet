@@ -40,5 +40,7 @@ data class OrderEntity(
   val deliveryLat: Double? = null,
   val deliveryLng: Double? = null,
   val firebaseId: String? = null,
-  val isSynced: Boolean = false
+  val isSynced: Boolean = false,
+  /** Bloque 4: URI local (FileProvider) de la foto de evidencia de entrega. Solo vive en este dispositivo. */
+  val deliveryEvidenceUri: String? = null
 )

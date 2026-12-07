@@ -61,6 +61,14 @@ abstract class OrderDao {
   @Query("SELECT COUNT(*) FROM orders WHERE businessDate = :date AND status = :status")
   abstract fun observeCount(date: String, status: OrderStatus): Flow<Int>
 
+  /** Bloque 4: todos los pedidos del día (cualquier estado) para el panel por turno. */
+  @Transaction @Query("SELECT * FROM orders WHERE businessDate = :date ORDER BY createdAt ASC")
+  abstract fun observeByBusinessDate(date: String): Flow<List<OrderWithDetails>>
+
+  /** Bloque 4: guarda la URI local de la foto de evidencia de entrega. Devuelve filas afectadas. */
+  @Query("UPDATE orders SET deliveryEvidenceUri = :uri WHERE id = :orderId")
+  abstract suspend fun setDeliveryEvidence(orderId: Int, uri: String): Int
+
   // ---- sincronización ----
   @Query("SELECT * FROM orders WHERE isSynced = 0") abstract suspend fun getUnsynced(): List<OrderEntity>
   @Query("UPDATE orders SET firebaseId = :fid, isSynced = 1 WHERE id = :id") abstract suspend fun markSynced(id: Int, fid: String)

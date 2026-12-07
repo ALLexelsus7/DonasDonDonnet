@@ -66,7 +66,8 @@ class MenuViewModel(
 
                     val matchesSeason = seasonId == null || product.seasonIds.contains(seasonId)
 
-                    matchesQuery && matchesCategory && matchesSeason
+                    // Bloque 4: el personal puede ocultar productos del menú (isActive = false).
+                    product.isActive && matchesQuery && matchesCategory && matchesSeason
                 }
 
                 MenuUiState(

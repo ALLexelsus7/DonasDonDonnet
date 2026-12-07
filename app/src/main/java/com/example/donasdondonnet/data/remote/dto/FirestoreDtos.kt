@@ -108,3 +108,12 @@ data class EmployeeFreeClaimDto(
   val claimDate: String = "",
   val claimedAt: Long = 0L
 )
+
+/** Bloque 4: promoción enviada por el personal (colección "promotions"). */
+data class PromotionDto(
+  @DocumentId var id: String = "",
+  val title: String = "",
+  val body: String = "",
+  val createdAt: Long = 0L,
+  val sentByUid: String? = null
+)
