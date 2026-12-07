@@ -53,6 +53,10 @@ class OrderRepositoryImpl(
   override fun observeAllActiveOrders(): Flow<List<Order>> =
     combine(orderDao.observeAllByStatus(activeStatuses), titlesFlow()) { orders, titles -> orders.map { it.toDomainOrder(titles) } }
 
+  /** Bloque 4: panel de pedidos del personal (todos los estados del día). */
+  override fun observeOrdersByBusinessDate(businessDate: String): Flow<List<Order>> =
+    combine(orderDao.observeByBusinessDate(businessDate), titlesFlow()) { orders, titles -> orders.map { it.toDomainOrder(titles) } }
+
   override fun observeOrderById(orderId: String): Flow<Order?> = flow {
     val local = ids.orderToLocal(orderId)
     if (local == null) { emit(null); return@flow }
@@ -131,7 +135,14 @@ class OrderRepositoryImpl(
     sync.pushPendingAsync()
   }
 
-  /** Requiere Firebase Storage (no está en las dependencias) y un campo para guardar la URL. */
-  override suspend fun attachDeliveryEvidence(orderId: String, localPhotoUri: String): Result<String> =
-    Result.failure(UnsupportedOperationException("Falta integrar Firebase Storage para subir la evidencia"))
+  /**
+   * Bloque 4: guarda en Room la URI local (FileProvider) de la foto de evidencia.
+   * No se sube a la nube (Firebase Storage requiere plan Blaze); la foto solo se ve en este dispositivo.
+   */
+  override suspend fun attachDeliveryEvidence(orderId: String, localPhotoUri: String): Result<String> = runCatching {
+    require(localPhotoUri.isNotBlank()) { "La foto de evidencia no es válida" }
+    val localId = ids.orderToLocal(orderId) ?: error("Pedido no encontrado")
+    check(orderDao.setDeliveryEvidence(localId, localPhotoUri) > 0) { "Pedido no encontrado" }
+    localPhotoUri
+  }
 }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bloque 4: fotos de productos y evidencias de entrega (core/camera/PhotoCaptureManager). -->
+<paths>
+    <files-path
+        name="photos"
+        path="photos/" />
+</paths>

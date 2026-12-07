@@ -101,6 +101,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.messaging) // Bloque 4: promociones push (FCM)
     implementation(libs.google.firebase.analytics)
 
     // .await() para Tasks de Firebase

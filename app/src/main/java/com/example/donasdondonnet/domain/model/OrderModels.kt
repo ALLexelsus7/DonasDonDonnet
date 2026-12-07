@@ -43,4 +43,6 @@ data class Order(
     val deliveryLat: Double? = null,
     val deliveryLng: Double? = null,
     val items: List<OrderItem> = emptyList(),
+    /** Bloque 4: foto de evidencia de entrega (URI local content:// del FileProvider). */
+    val deliveryEvidenceUri: String? = null,
 )

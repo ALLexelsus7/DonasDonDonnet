@@ -254,4 +254,175 @@
     <string name="cart_qr_scanner_title">Escanear Código QR de Cupón</string>
     <string name="cart_camera_permission_denied">Permiso de cámara necesario para escanear el código QR.</string>
     <string name="cart_grant_camera">Activar cámara</string>
+
+    <!-- ===================================================================== -->
+    <!-- Bloque 4: Personal / Administrador                                     -->
+    <!-- ===================================================================== -->
+
+    <!-- Staff: común -->
+    <string name="staff_status_pending">Pendiente</string>
+    <string name="staff_status_baking">Horneando</string>
+    <string name="staff_status_ready">Listo</string>
+    <string name="staff_status_on_the_way">En camino</string>
+    <string name="staff_status_delivered">Entregado</string>
+    <string name="staff_status_cancelled">Cancelado</string>
+    <string name="staff_role_staff">Personal</string>
+    <string name="staff_role_admin">Administrador</string>
+    <string name="staff_generic_error">No se pudo completar la acción. Intenta de nuevo.</string>
+    <string name="staff_error_order_finished">El pedido ya está finalizado.</string>
+    <string name="staff_error_evidence_required">Toma la foto de evidencia antes de entregar.</string>
+    <string name="staff_error_profile_missing">No encontramos tu perfil de empleado.</string>
+    <string name="staff_error_product_unavailable">El producto ya no está disponible.</string>
+    <string name="staff_error_out_of_stock">Ese producto no tiene existencias.</string>
+    <string name="staff_error_monthly_limit">Alcanzaste tu límite de %1$d productos gratis este mes.</string>
+    <string name="staff_error_invalid_form">Revisa los campos marcados.</string>
+    <string name="staff_error_permission_denied">Firebase rechazó el envío: tu cuenta no tiene permiso de personal. Revisa las reglas de Firestore.</string>
+    <string name="staff_unknown_product">Producto #%1$s</string>
+
+    <!-- Staff: cámara (fotos de producto y evidencia) -->
+    <string name="camera_capture_cd">Tomar foto</string>
+    <string name="camera_close_cd">Cerrar cámara</string>
+    <string name="camera_error">Hubo un problema con la cámara. Intenta de nuevo.</string>
+    <string name="camera_permission_title">Permiso de cámara</string>
+    <string name="camera_permission_rationale">Necesitamos la cámara para tomar la foto del producto o la evidencia de entrega. Puedes activarla en Ajustes.</string>
+    <string name="camera_open_settings">Abrir ajustes</string>
+    <string name="camera_cancel">Cancelar</string>
+
+    <!-- Staff: pedidos por turno -->
+    <string name="staff_orders_subtitle">Hoy, %1$s</string>
+    <string name="staff_orders_promotions_action">Promociones</string>
+    <string name="staff_shift_morning">Matutino</string>
+    <string name="staff_shift_afternoon">Vespertino</string>
+    <string name="staff_metric_pending">Pendientes</string>
+    <string name="staff_metric_baking">Horneando</string>
+    <string name="staff_metric_ready">Listos / en camino</string>
+    <string name="staff_metric_delivered">Entregados</string>
+    <string name="staff_filter_all">Todos</string>
+    <string name="staff_filter_pending">Pendientes</string>
+    <string name="staff_filter_baking">Horneando</string>
+    <string name="staff_filter_ready">Listos</string>
+    <string name="staff_filter_delivered">Entregados</string>
+    <string name="staff_filter_cancelled">Cancelados</string>
+    <string name="staff_filter_label">%1$s (%2$d)</string>
+    <string name="staff_orders_empty">No hay pedidos en este turno.</string>
+    <string name="staff_orders_empty_filter">No hay pedidos con este estado.</string>
+    <string name="staff_order_pickup">Recoger en sucursal</string>
+    <string name="staff_order_delivery">A domicilio</string>
+    <string name="staff_order_meta">%1$s · %2$s</string>
+    <string name="staff_order_item_line">%1$d × %2$s</string>
+    <string name="staff_order_total">Total %1$s</string>
+    <string name="staff_order_discount">Incluye descuento de %1$s</string>
+    <string name="staff_order_evidence_label">Evidencia de entrega</string>
+    <string name="staff_order_evidence_cd">Foto de evidencia del pedido %1$s</string>
+    <string name="staff_action_start_baking">Empezar a hornear</string>
+    <string name="staff_action_mark_ready">Marcar listo</string>
+    <string name="staff_action_send_delivery">Enviar a domicilio</string>
+    <string name="staff_action_mark_delivered">Marcar entregado</string>
+    <string name="staff_action_photo_and_deliver">Tomar foto y entregar</string>
+    <string name="staff_action_cancel_order">Cancelar</string>
+    <string name="staff_cancel_dialog_title">¿Cancelar el pedido %1$s?</string>
+    <string name="staff_cancel_dialog_body">El cliente verá su pedido como cancelado y las piezas regresarán al inventario.</string>
+    <string name="staff_cancel_dialog_confirm">Sí, cancelar</string>
+    <string name="staff_cancel_dialog_dismiss">No, conservar</string>
+    <string name="staff_order_status_changed">%1$s ahora está: %2$s</string>
+    <string name="staff_order_cancelled">Pedido %1$s cancelado</string>
+    <string name="staff_evidence_camera_title">Evidencia de entrega %1$s</string>
+
+    <!-- Staff: inventario -->
+    <string name="inventory_subtitle">%1$d productos en el catálogo</string>
+    <string name="inventory_metric_all">Todos</string>
+    <string name="inventory_metric_low_stock">Stock bajo</string>
+    <string name="inventory_metric_hidden">Ocultos</string>
+    <string name="inventory_search_hint">Buscar producto</string>
+    <string name="inventory_category_all">Todas</string>
+    <string name="inventory_badge_hidden">Oculto</string>
+    <string name="inventory_badge_low_stock">Stock bajo</string>
+    <string name="inventory_stock_label">piezas</string>
+    <string name="inventory_stock_decrease_cd">Quitar una pieza de %1$s</string>
+    <string name="inventory_stock_increase_cd">Agregar una pieza de %1$s</string>
+    <string name="inventory_visible_label">En el menú</string>
+    <string name="inventory_add_product">Nuevo producto</string>
+    <string name="inventory_empty">No hay productos con estos filtros.</string>
+    <string name="inventory_product_hidden_msg">%1$s ya no aparece en el menú</string>
+    <string name="inventory_product_visible_msg">%1$s vuelve a aparecer en el menú</string>
+
+    <!-- Staff: editor de producto -->
+    <string name="editor_title_new">Nuevo producto</string>
+    <string name="editor_title_edit">Editar producto</string>
+    <string name="editor_photo_take">Tomar foto</string>
+    <string name="editor_photo_change">Cambiar foto</string>
+    <string name="editor_photo_hint">Toma una foto del producto para el menú.</string>
+    <string name="editor_photo_cd">Foto del producto</string>
+    <string name="editor_camera_title">Foto del producto</string>
+    <string name="editor_field_title">Nombre</string>
+    <string name="editor_field_description">Descripción (opcional)</string>
+    <string name="editor_field_price">Precio</string>
+    <string name="editor_price_prefix">$</string>
+    <string name="editor_field_stock">Piezas disponibles</string>
+    <string name="editor_section_category">Categoría</string>
+    <string name="editor_section_seasons">Temporadas</string>
+    <string name="editor_seasons_hint">Opcional: el producto aparecerá en el filtro de esa temporada.</string>
+    <string name="editor_switch_active">Visible en el menú</string>
+    <string name="editor_switch_reward">Canjeable con puntos Don Club</string>
+    <string name="editor_save">Guardar producto</string>
+    <string name="editor_not_found">No encontramos ese producto.</string>
+    <string name="editor_char_counter">%1$d/%2$d</string>
+    <string name="editor_error_title_required">Escribe el nombre del producto.</string>
+    <string name="editor_error_title_duplicate">Ya existe un producto con ese nombre.</string>
+    <string name="editor_error_too_long">Máximo %1$d caracteres.</string>
+    <string name="editor_error_price_required">Escribe el precio.</string>
+    <string name="editor_error_price_invalid">Escribe un precio válido, por ejemplo 45.50.</string>
+    <string name="editor_error_price_positive">El precio debe ser mayor a $0.</string>
+    <string name="editor_error_price_too_large">El precio es demasiado alto.</string>
+    <string name="editor_error_stock_required">Escribe cuántas piezas hay.</string>
+    <string name="editor_error_stock_invalid">Escribe un número entero.</string>
+    <string name="editor_error_stock_negative">Las piezas no pueden ser negativas.</string>
+    <string name="editor_error_stock_too_large">Máximo %1$d piezas.</string>
+    <string name="editor_error_category_required">Elige una categoría.</string>
+
+    <!-- Staff: promociones -->
+    <string name="promotions_subtitle">Avisa a tus clientes de las ofertas del día.</string>
+    <string name="promotions_templates_title">Plantillas rápidas</string>
+    <string name="promotions_template_2x1_title">¡2x1 en glaseadas!</string>
+    <string name="promotions_template_2x1_body">¡Hoy 2x1 en donas de glaseado clásico! Solo en mostrador.</string>
+    <string name="promotions_template_combo_title">Café + dona</string>
+    <string name="promotions_template_combo_body">Llévate un latte de vainilla y una dona glaseada por $75. ¡Solo hoy!</string>
+    <string name="promotions_template_fresh_title">Recién horneadas</string>
+    <string name="promotions_template_fresh_body">Acaban de salir del horno nuestras donas rellenas. ¡Ven por la tuya!</string>
+    <string name="promotions_template_season_title">Sabor de temporada</string>
+    <string name="promotions_template_season_body">Ya llegó nuestra dona de temporada. Pruébala antes de que se acabe.</string>
+    <string name="promotions_field_title">Título</string>
+    <string name="promotions_field_body">Mensaje</string>
+    <string name="promotions_preview_title">Vista previa</string>
+    <string name="promotions_preview_app">%1$s · ahora</string>
+    <string name="promotions_preview_placeholder_title">Título de la promoción</string>
+    <string name="promotions_preview_placeholder_body">El mensaje aparecerá aquí.</string>
+    <string name="promotions_send">Enviar promoción</string>
+    <string name="promotions_sent">¡Promoción enviada a los clientes!</string>
+    <string name="promotions_delivery_hint">Los clientes con la app la reciben al instante. Para avisar también con la app cerrada, envía una campaña desde Firebase Console al tema «promociones».</string>
+    <string name="promotions_history_title">Enviadas recientemente</string>
+    <string name="promotions_history_empty">Aún no se han enviado promociones.</string>
+    <string name="promotions_error_title_required">Escribe un título.</string>
+    <string name="promotions_error_body_required">Escribe el mensaje.</string>
+    <string name="promotions_error_too_long">Máximo %1$d caracteres.</string>
+    <string name="promotions_default_title">¡Promoción del día!</string>
+
+    <!-- Staff: perfil del empleado -->
+    <string name="staff_profile_code">Código %1$s</string>
+    <string name="staff_profile_since">Desde %1$s</string>
+    <string name="staff_profile_missing">No encontramos tu perfil de empleado. Verifica que tu cuenta sea de personal.</string>
+    <string name="staff_benefit_title">Beneficio del mes</string>
+    <string name="staff_benefit_remaining">Te quedan %1$d de %2$d productos gratis</string>
+    <string name="staff_benefit_hint">Puedes reclamar un producto gratis al día, hasta tu límite mensual.</string>
+    <string name="staff_benefit_claimed_today">Ya reclamaste tu producto de hoy. ¡Vuelve mañana!</string>
+    <string name="staff_benefit_exhausted">Ya usaste todos tus productos gratis de este mes.</string>
+    <string name="staff_claim_section_title">Reclamar un producto</string>
+    <string name="staff_claim_action">Reclamar</string>
+    <string name="staff_claim_stock">%1$d disponibles</string>
+    <string name="staff_claim_empty">No hay productos disponibles para reclamar.</string>
+    <string name="staff_claim_dialog_title">¿Reclamar %1$s?</string>
+    <string name="staff_claim_dialog_body">Se descontará una pieza del inventario y contará para tu límite del mes.</string>
+    <string name="staff_claim_success">¡Disfruta tu %1$s! 🍩</string>
+    <string name="staff_claims_history_title">Reclamados este mes</string>
+    <string name="staff_claims_history_empty">Aún no reclamas productos este mes.</string>
 </resources>

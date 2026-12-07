@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 interface OrderRepository {
     fun observeCustomerOrders(userId: String): Flow<List<Order>>
     fun observeAllActiveOrders(): Flow<List<Order>>
+
+    /** Bloque 4: todos los pedidos (cualquier estado) de un día de operación "yyyy-MM-dd". */
+    fun observeOrdersByBusinessDate(businessDate: String): Flow<List<Order>>
     fun observeOrderById(orderId: String): Flow<Order?>
     fun observeOrderStatusHistory(orderId: String): Flow<List<OrderStatusHistory>>
     suspend fun createOrder(order: Order): Result<Order>

@@ -22,4 +22,6 @@ val repositoryModule = module {
   singleOf(::OrderRepositoryImpl) bind OrderRepository::class
   singleOf(::LoyaltyRepositoryImpl) bind LoyaltyRepository::class
   singleOf(::StaffRepositoryImpl) bind StaffRepository::class
+  // Bloque 4: promociones del personal (Firestore)
+  singleOf(::PromotionRepositoryImpl) bind PromotionRepository::class
 }

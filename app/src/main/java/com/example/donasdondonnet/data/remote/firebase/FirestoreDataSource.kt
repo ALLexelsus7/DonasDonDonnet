@@ -22,6 +22,7 @@ object FirestorePaths {
   const val LOYALTY_TRANSACTIONS = "loyalty_transactions"
   const val EMPLOYEE_FREE_CLAIMS = "employee_free_claims"
   const val COUNTERS = "counters" // counters/{yyyy-MM-dd}.next = siguiente número de pedido
+  const val PROMOTIONS = "promotions" // Bloque 4: promociones enviadas por el personal
 }
 
 /**
@@ -168,6 +169,14 @@ class FirestoreDataSource(private val db: FirebaseFirestore = FirebaseFirestore.
   suspend fun hasClaimedOn(employeeUid: String, date: String): Boolean =
     !db.collection(FirestorePaths.EMPLOYEE_FREE_CLAIMS)
       .whereEqualTo("employeeUid", employeeUid).whereEqualTo("claimDate", date).limit(1).get().await().isEmpty
+
+  // ---------- Promociones (Bloque 4) ----------
+  /** Las más recientes primero. Sin internet responde desde la caché local de Firestore. */
+  fun observePromotions(limit: Long = 30): Flow<List<PromotionDto>> =
+    db.collection(FirestorePaths.PROMOTIONS)
+      .orderBy("createdAt", Query.Direction.DESCENDING)
+      .limit(limit)
+      .listen()
 
   // ---------- Sincronización offline-first ----------
   /** Id nuevo generado en el cliente (sirve sin internet). */

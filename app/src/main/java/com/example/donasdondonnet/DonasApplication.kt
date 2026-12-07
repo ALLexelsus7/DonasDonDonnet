@@ -1,8 +1,11 @@
 package com.example.donasdondonnet
 
 import android.app.Application
+import com.example.donasdondonnet.core.notifications.DonasFirebaseMessagingService
 import com.example.donasdondonnet.core.notifications.NotificationChannels
+import com.example.donasdondonnet.core.notifications.PromotionNotifier
 import com.example.donasdondonnet.di.appModules
+import org.koin.android.ext.android.inject
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -19,6 +22,14 @@ class DonasApplication : Application() {
             androidContext(this@DonasApplication)
             modules(appModules)
         }
+        startPromotions()
+    }
+
+    /** Bloque 4: promociones del personal (Firestore) y push de FCM (tema "promociones"). */
+    private fun startPromotions() {
+        val promotionNotifier: PromotionNotifier by inject()
+        promotionNotifier.start()
+        DonasFirebaseMessagingService.subscribeToPromotions()
     }
 
     private fun configureOsmdroid() {

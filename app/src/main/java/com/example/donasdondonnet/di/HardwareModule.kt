@@ -7,7 +7,9 @@ import com.example.donasdondonnet.core.location.LocationTracker
 import com.example.donasdondonnet.core.location.NominatimAddressGeocoder
 import com.example.donasdondonnet.core.location.OsrmRouteProvider
 import com.example.donasdondonnet.core.location.StreetRouteProvider
+import com.example.donasdondonnet.core.camera.PhotoCaptureManager
 import com.example.donasdondonnet.core.notifications.LocalNotificationManager
+import com.example.donasdondonnet.core.notifications.PromotionNotifier
 import com.example.donasdondonnet.core.sensors.AmbientLightObserver
 import com.example.donasdondonnet.core.sensors.ShakeDetector
 import org.koin.android.ext.koin.androidContext
@@ -24,4 +26,8 @@ val hardwareModule = module {
     single { PickupReminderScheduler(androidContext()) }
     single { com.example.donasdondonnet.core.media.StoreStoriesPlayerManager(androidContext()) }
     single { com.example.donasdondonnet.core.media.OrderJinglePlayer(androidContext()) }
+
+    // Bloque 4: cámara (fotos de producto / evidencia) y promociones
+    single { PhotoCaptureManager(androidContext()) }
+    single { PromotionNotifier(get(), get(), get()) }
 }

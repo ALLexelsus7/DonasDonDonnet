@@ -13,10 +13,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
-import com.example.donasdondonnet.R
 import com.example.donasdondonnet.domain.model.UserRole
 import com.example.donasdondonnet.ui.components.DonasBottomBar
-import com.example.donasdondonnet.ui.components.FeaturePlaceholderScreen
 import com.example.donasdondonnet.ui.components.customerBottomDestinations
 import com.example.donasdondonnet.ui.components.staffBottomDestinations
 import com.example.donasdondonnet.ui.screens.auth.ForgotPasswordRoute
@@ -28,6 +26,11 @@ import com.example.donasdondonnet.ui.screens.customer.loyalty.LoyaltyRoute
 import com.example.donasdondonnet.ui.screens.customer.menu.MenuRoute
 import com.example.donasdondonnet.ui.screens.customer.profile.CustomerProfileRoute
 import com.example.donasdondonnet.ui.screens.customer.tracking.OrderTrackingRoute
+import com.example.donasdondonnet.ui.screens.staff.inventory.InventoryRoute
+import com.example.donasdondonnet.ui.screens.staff.inventory.ProductEditorRoute
+import com.example.donasdondonnet.ui.screens.staff.orders.StaffOrdersRoute
+import com.example.donasdondonnet.ui.screens.staff.profile.StaffProfileRoute
+import com.example.donasdondonnet.ui.screens.staff.promotions.PromotionsRoute
 
 @Composable
 fun AppNavHost(
@@ -186,44 +189,43 @@ fun AppNavHost(
                 )
             }
 
-            // Staff / Admin flow
+            // Staff / Admin flow (Bloque 4)
             composable<AppRoute.StaffOrders> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_staff_orders_title,
-                    targetPackageHint = "ui/screens/staff/orders/",
-                    primaryActionLabelRes = R.string.action_open_promotions,
-                    onPrimaryAction = {
+                StaffOrdersRoute(
+                    onOpenPromotions = {
                         navController.navigate(AppRoute.StaffPromotions)
-                    },
-                    secondaryActionLabelRes = R.string.action_sign_out,
-                    onSecondaryAction = {
-                        navController.navigate(AppRoute.Login) {
-                            popUpTo(0) { inclusive = true }
-                        }
                     },
                 )
             }
 
             composable<AppRoute.StaffInventory> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_staff_inventory_title,
-                    targetPackageHint = "ui/screens/staff/inventory/",
+                InventoryRoute(
+                    onAddProduct = {
+                        navController.navigate(AppRoute.StaffProductEditor())
+                    },
+                    onEditProduct = { productId ->
+                        navController.navigate(AppRoute.StaffProductEditor(productId = productId))
+                    },
+                )
+            }
+
+            composable<AppRoute.StaffProductEditor> { entry ->
+                val route = entry.toRoute<AppRoute.StaffProductEditor>()
+                ProductEditorRoute(
+                    productId = route.productId,
+                    onBack = { navController.popBackStack() },
                 )
             }
 
             composable<AppRoute.StaffPromotions> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_staff_promotions_title,
-                    targetPackageHint = "ui/screens/staff/promotions/",
+                PromotionsRoute(
+                    onBack = { navController.popBackStack() },
                 )
             }
 
             composable<AppRoute.StaffProfile> {
-                FeaturePlaceholderScreen(
-                    titleRes = R.string.screen_staff_profile_title,
-                    targetPackageHint = "ui/screens/staff/profile/",
-                    secondaryActionLabelRes = R.string.action_sign_out,
-                    onSecondaryAction = {
+                StaffProfileRoute(
+                    onSignedOut = {
                         navController.navigate(AppRoute.Login) {
                             popUpTo(0) { inclusive = true }
                         }
