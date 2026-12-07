@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.donasdondonnet.domain.model.LoyaltyTransactionType
 
 @Entity(
   tableName = "loyalty_transactions",
@@ -25,4 +26,3 @@ data class LoyaltyTransactionEntity(
   val firebaseId: String? = null,
   val isSynced: Boolean = false
 )
-

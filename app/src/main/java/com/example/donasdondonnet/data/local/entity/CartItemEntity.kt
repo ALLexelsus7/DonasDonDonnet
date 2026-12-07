@@ -12,4 +12,3 @@ data class CartItemEntity(
   @PrimaryKey val productId: Int,
   val quantity: Int
 )
-

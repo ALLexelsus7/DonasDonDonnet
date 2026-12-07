@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "512586757408",
+    "project_id": "doneria-8ade7",
+    "storage_bucket": "doneria-8ade7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:512586757408:android:0eede01bc3fa7ab92fd345",
+        "android_client_info": {
+          "package_name": "com.example.donasdondonnet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDT6wCBmcG4iElCdpHP8ouUqpLZ3U_gImY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

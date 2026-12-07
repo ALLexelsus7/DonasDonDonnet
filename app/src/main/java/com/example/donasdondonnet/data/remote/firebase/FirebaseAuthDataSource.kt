@@ -8,10 +8,13 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import kotlin.coroutines.cancellation.CancellationException
 
+/** Envoltura de Firebase Auth. La contraseña vive SOLO aquí, nunca en Room ni Firestore. */
 class FirebaseAuthDataSource(private val auth: FirebaseAuth = FirebaseAuth.getInstance()) {
+
   val currentUid: String? get() = auth.currentUser?.uid
   val currentUser: FirebaseUser? get() = auth.currentUser
 
+  /** Emite el uid actual (o null) cada vez que cambia la sesión. */
   val authState: Flow<String?> = callbackFlow {
     val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.uid) }
     auth.addAuthStateListener(listener)
@@ -27,7 +30,8 @@ class FirebaseAuthDataSource(private val auth: FirebaseAuth = FirebaseAuth.getIn
   }
 
   suspend fun sendPasswordReset(email: String): Result<Unit> = safe {
-    auth.sendPasswordResetEmail(email.trim()).await(); Unit
+    auth.sendPasswordResetEmail(email.trim()).await()
+    Unit
   }
 
   fun logout() = auth.signOut()

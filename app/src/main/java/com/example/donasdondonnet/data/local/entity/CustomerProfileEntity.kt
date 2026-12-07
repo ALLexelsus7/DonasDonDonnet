@@ -12,4 +12,3 @@ data class CustomerProfileEntity(
   @PrimaryKey val userId: Int,
   val loyaltyPoints: Int = 0
 )
-

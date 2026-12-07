@@ -1,19 +1,25 @@
 package com.example.donasdondonnet.di
 
-import com.example.donasdondonnet.data.repository.fake.InMemoryCatalogRepository
-import com.example.donasdondonnet.data.repository.fake.InMemoryLoyaltyRepository
-import com.example.donasdondonnet.data.repository.fake.InMemoryOrderRepository
-import com.example.donasdondonnet.data.repository.fake.InMemoryPreferencesRepository
-import com.example.donasdondonnet.domain.repository.CatalogRepository
-import com.example.donasdondonnet.domain.repository.LoyaltyRepository
-import com.example.donasdondonnet.domain.repository.OrderRepository
-import com.example.donasdondonnet.domain.repository.PreferencesRepository
+import com.example.donasdondonnet.data.repository.*
+import com.example.donasdondonnet.data.repository.sync.SyncCoordinator
+import com.example.donasdondonnet.data.repository.sync.SyncManager
+import com.example.donasdondonnet.domain.repository.*
+import org.koin.core.module.dsl.singleOf
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val repositoryModule = module {
-    // TODO(Bloque 1): Replace these temporary in-memory implementations with Room + DataStore + Firebase repositories.
-    single<CatalogRepository> { InMemoryCatalogRepository() }
-    single<LoyaltyRepository> { InMemoryLoyaltyRepository() }
-    single<OrderRepository> { InMemoryOrderRepository() }
-    single<PreferencesRepository> { InMemoryPreferencesRepository() }
+  // Infraestructura offline-first
+  singleOf(::IdResolver)
+  singleOf(::SyncManager)
+  singleOf(::SyncCoordinator)
+
+  // Implementaciones reales (Room + DataStore + Firebase). Ya no se usan los InMemory*.
+  singleOf(::PreferencesRepositoryImpl) bind PreferencesRepository::class
+  singleOf(::AuthRepositoryImpl) bind AuthRepository::class
+  singleOf(::CatalogRepositoryImpl) bind CatalogRepository::class
+  singleOf(::CartRepositoryImpl) bind CartRepository::class
+  singleOf(::OrderRepositoryImpl) bind OrderRepository::class
+  singleOf(::LoyaltyRepositoryImpl) bind LoyaltyRepository::class
+  singleOf(::StaffRepositoryImpl) bind StaffRepository::class
 }

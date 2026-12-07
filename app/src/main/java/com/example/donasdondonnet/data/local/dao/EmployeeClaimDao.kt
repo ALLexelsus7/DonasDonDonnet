@@ -1,9 +1,6 @@
 package com.example.donasdondonnet.data.local.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room.*
 import com.example.donasdondonnet.data.local.entity.EmployeeFreeClaimEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -22,4 +19,7 @@ interface EmployeeClaimDao {
   fun observeByEmployee(employeeId: Int): Flow<List<EmployeeFreeClaimEntity>>
 
   @Query("SELECT * FROM employee_free_claims WHERE isSynced = 0") suspend fun getUnsynced(): List<EmployeeFreeClaimEntity>
+
+  @Query("UPDATE employee_free_claims SET firebaseId = :fid, isSynced = 1 WHERE id = :id")
+  suspend fun markSynced(id: Int, fid: String)
 }

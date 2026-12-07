@@ -21,6 +21,7 @@ object FirestorePaths {
   const val REWARD_REDEMPTIONS = "reward_redemptions"
   const val LOYALTY_TRANSACTIONS = "loyalty_transactions"
   const val EMPLOYEE_FREE_CLAIMS = "employee_free_claims"
+  const val COUNTERS = "counters" // counters/{yyyy-MM-dd}.next = siguiente número de pedido
 }
 
 /**
@@ -28,6 +29,7 @@ object FirestorePaths {
  * así que los listeners funcionan con caché sin internet y las escrituras se encolan solas.
  */
 class FirestoreDataSource(private val db: FirebaseFirestore = FirebaseFirestore.getInstance()) {
+
   // ---------- helpers ----------
   private inline fun <reified T : Any> Query.listen(): Flow<List<T>> = callbackFlow {
     val reg = addSnapshotListener { snap, err ->
@@ -134,12 +136,12 @@ class FirestoreDataSource(private val db: FirebaseFirestore = FirebaseFirestore.
   }
   fun observeOrder(orderId: String): Flow<OrderDto?> = db.collection(FirestorePaths.ORDERS).document(orderId).listen()
   fun observeOrdersByUser(uid: String): Flow<List<OrderDto>> =
-    db.collection(FirestorePaths.ORDERS).whereEqualTo("userUid", uid).orderBy("createdAt", Query.Direction.DESCENDING).listen()
+    db.collection(FirestorePaths.ORDERS).whereEqualTo("userUid", uid).listen()
   /** Bandeja del staff: pedidos activos del día (requiere índice compuesto; Firestore te da el link en el log la 1ª vez). */
   fun observeActiveOrders(businessDate: String): Flow<List<OrderDto>> =
     db.collection(FirestorePaths.ORDERS)
       .whereEqualTo("businessDate", businessDate)
-      .whereIn("status", listOf("PENDING", "PREPARING", "READY"))
+      .whereIn("status", listOf("PENDING", "BAKING", "READY", "ON_THE_WAY"))
       .orderBy("createdAt").listen()
 
   suspend fun updateOrderStatus(orderId: String, status: String, employeeUid: String?, now: Long = System.currentTimeMillis()) {
@@ -166,4 +168,79 @@ class FirestoreDataSource(private val db: FirebaseFirestore = FirebaseFirestore.
   suspend fun hasClaimedOn(employeeUid: String, date: String): Boolean =
     !db.collection(FirestorePaths.EMPLOYEE_FREE_CLAIMS)
       .whereEqualTo("employeeUid", employeeUid).whereEqualTo("claimDate", date).limit(1).get().await().isEmpty
+
+  // ---------- Sincronización offline-first ----------
+  /** Id nuevo generado en el cliente (sirve sin internet). */
+  fun newId(collection: String): String = db.collection(collection).document().id
+
+  /** set() idempotente: Firestore encola la escritura offline y la envía al reconectar. */
+  suspend fun <T : Any> setDocument(collection: String, id: String, data: T) {
+    db.collection(collection).document(id).set(data).await()
+  }
+
+  /** Todos los pedidos activos (bandeja del staff), sin filtro de fecha. */
+  fun observeAllActiveOrders(): Flow<List<OrderDto>> =
+    db.collection(FirestorePaths.ORDERS).whereIn("status", listOf("PENDING", "BAKING", "READY", "ON_THE_WAY")).listen()
+
+  fun observeLoyaltyTransactions(uid: String): Flow<List<LoyaltyTransactionDto>> =
+    db.collection(FirestorePaths.LOYALTY_TRANSACTIONS).whereEqualTo("customerUid", uid).listen()
+
+  /** Idempotente: si el movimiento ya existe no hace nada; si no, lo crea y ajusta los puntos en la misma transacción. */
+  suspend fun pushLoyaltyTransaction(id: String, dto: LoyaltyTransactionDto) {
+    val ref = db.collection(FirestorePaths.LOYALTY_TRANSACTIONS).document(id)
+    val userRef = db.collection(FirestorePaths.USERS).document(dto.customerUid)
+    db.runTransaction<Unit> { tx ->
+      if (!tx.get(ref).exists()) {
+        val current = (tx.get(userRef).getLong("customerProfile.loyaltyPoints") ?: 0L).toInt()
+        tx.set(ref, dto)
+        tx.update(userRef, "customerProfile.loyaltyPoints", maxOf(0, current + dto.points))
+      }
+      Unit
+    }.await()
+  }
+
+  /**
+   * Crea o actualiza un pedido. Devuelve el número de pedido definitivo.
+   *  - Si NO existe: asigna número con el contador del día y descuenta stock (atómico).
+   *  - Si existe: agrega los estados nuevos al historial (y repone stock si se cancela).
+   */
+  suspend fun upsertOrder(id: String, dto: OrderDto): Int {
+    val ref = db.collection(FirestorePaths.ORDERS).document(id)
+    val products = db.collection(FirestorePaths.PRODUCTS)
+    return db.runTransaction<Int> { tx ->
+      fun stocksOf(): List<Triple<com.google.firebase.firestore.DocumentReference, Int, Long>> =
+        dto.items.mapNotNull { item ->
+          val pRef = products.document(item.productId)
+          val snap = tx.get(pRef)
+          if (snap.exists()) Triple(pRef, item.quantity, snap.getLong("stock") ?: 0L) else null
+        }
+
+      val snap = tx.get(ref)
+      if (!snap.exists()) {
+        val counterRef = db.collection(FirestorePaths.COUNTERS).document(dto.businessDate)
+        val next = (tx.get(counterRef).getLong("next") ?: 1L).toInt()
+        val stocks = stocksOf()
+        tx.set(counterRef, mapOf("next" to next + 1))
+        stocks.forEach { (pRef, qty, stock) -> tx.update(pRef, "stock", maxOf(0L, stock - qty)) }
+        tx.set(ref, dto.copy(orderNumber = next))
+        next
+      } else {
+        val remote = snap.toObject(OrderDto::class.java) ?: OrderDto()
+        val missing = dto.statusHistory.filter { h -> remote.statusHistory.none { it.status == h.status } }
+        val restock = dto.status == "CANCELLED" && remote.status != "CANCELLED"
+        val stocks = if (restock) stocksOf() else emptyList()
+        if (missing.isNotEmpty()) {
+          val updates = mutableMapOf<String, Any>(
+            "status" to dto.status,
+            "statusHistory" to (remote.statusHistory + missing)
+          )
+          (dto.preparedByUid ?: remote.preparedByUid)?.let { updates["preparedByUid"] = it }
+          dto.estimatedReadyAt?.let { updates["estimatedReadyAt"] = it }
+          tx.update(ref, updates)
+        }
+        stocks.forEach { (pRef, qty, stock) -> tx.update(pRef, "stock", stock + qty) }
+        remote.orderNumber
+      }
+    }.await()
+  }
 }

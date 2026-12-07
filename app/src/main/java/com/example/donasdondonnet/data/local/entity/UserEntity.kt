@@ -3,6 +3,7 @@ package com.example.donasdondonnet.data.local.entity
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.donasdondonnet.domain.model.UserRole
 
 @Entity(
   tableName = "users",

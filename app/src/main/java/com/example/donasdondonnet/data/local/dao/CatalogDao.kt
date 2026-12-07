@@ -1,18 +1,7 @@
 package com.example.donasdondonnet.data.local.dao
 
-import androidx.room.Dao
-import androidx.room.Embedded
-import androidx.room.Insert
-import androidx.room.Junction
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Relation
-import androidx.room.Transaction
-import androidx.room.Update
-import com.example.donasdondonnet.data.local.entity.CategoryEntity
-import com.example.donasdondonnet.data.local.entity.ProductEntity
-import com.example.donasdondonnet.data.local.entity.ProductSeasonCrossRef
-import com.example.donasdondonnet.data.local.entity.SeasonEntity
+import androidx.room.*
+import com.example.donasdondonnet.data.local.entity.*
 import kotlinx.coroutines.flow.Flow
 
 data class ProductWithSeasons(
@@ -28,7 +17,7 @@ data class ProductWithSeasons(
 interface CatalogDao {
   // ---- Categorías ----
   @Query("SELECT * FROM categories ORDER BY name") fun observeCategories(): Flow<List<CategoryEntity>>
-  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertCategories(list: List<CategoryEntity>)
+  @Upsert suspend fun upsertCategories(list: List<CategoryEntity>)
 
   // ---- Productos ----
   @Query("SELECT * FROM products WHERE isActive = 1 ORDER BY title") fun observeActiveProducts(): Flow<List<ProductEntity>>
@@ -43,7 +32,7 @@ interface CatalogDao {
   fun observeRewardProducts(): Flow<List<ProductEntity>>
   @Query("SELECT * FROM products WHERE isActive = 1 AND stock <= :threshold ORDER BY stock")
   fun observeLowStock(threshold: Int = 5): Flow<List<ProductEntity>>
-  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertProducts(list: List<ProductEntity>)
+  @Upsert suspend fun upsertProducts(list: List<ProductEntity>)
   @Update suspend fun updateProduct(product: ProductEntity)
 
   @Query("UPDATE products SET stock = :stock WHERE id = :id") suspend fun setStock(id: Int, stock: Int)
@@ -60,7 +49,7 @@ interface CatalogDao {
   @Query("SELECT * FROM seasons ORDER BY startDate") fun observeSeasons(): Flow<List<SeasonEntity>>
   @Query("SELECT * FROM seasons WHERE :today BETWEEN startDate AND endDate")
   fun observeActiveSeasons(today: String): Flow<List<SeasonEntity>>
-  @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertSeasons(list: List<SeasonEntity>)
+  @Upsert suspend fun upsertSeasons(list: List<SeasonEntity>)
 
   @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsertProductSeasons(list: List<ProductSeasonCrossRef>)
   @Query("DELETE FROM product_seasons WHERE productId = :productId") suspend fun clearSeasonsOf(productId: Int)
@@ -74,4 +63,14 @@ interface CatalogDao {
   fun observeProductsOfSeason(seasonId: Int): Flow<List<ProductEntity>>
 
   @Query("SELECT COUNT(*) FROM categories") suspend fun categoryCount(): Int
+
+  @Insert suspend fun insertProduct(p: ProductEntity): Long
+  @Transaction @Query("SELECT * FROM products ORDER BY title")
+  fun observeAllProductsWithSeasons(): Flow<List<ProductWithSeasons>>
+  @Query("SELECT id FROM categories") suspend fun getAllCategoryIds(): List<Int>
+  @Query("SELECT id FROM seasons") suspend fun getAllSeasonIds(): List<Int>
+  @Query("SELECT * FROM categories") suspend fun getAllCategories(): List<CategoryEntity>
+  @Query("SELECT * FROM seasons") suspend fun getAllSeasons(): List<SeasonEntity>
+  @Query("SELECT * FROM products") suspend fun getAllProducts(): List<ProductEntity>
+  @Query("SELECT seasonId FROM product_seasons WHERE productId = :id") suspend fun seasonIdsOf(id: Int): List<Int>
 }

@@ -1,17 +1,8 @@
 package com.example.donasdondonnet.data.local.dao
+import com.example.donasdondonnet.domain.model.OrderStatus
 
-import androidx.room.Dao
-import androidx.room.Embedded
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Relation
-import androidx.room.Transaction
-import androidx.room.Update
-import com.example.donasdondonnet.data.local.entity.OrderEntity
-import com.example.donasdondonnet.data.local.entity.OrderItemEntity
-import com.example.donasdondonnet.data.local.entity.OrderStatus
-import com.example.donasdondonnet.data.local.entity.OrderStatusHistoryEntity
+import androidx.room.*
+import com.example.donasdondonnet.data.local.entity.*
 import kotlinx.coroutines.flow.Flow
 
 data class OrderWithDetails(
@@ -59,7 +50,7 @@ abstract class OrderDao {
   abstract fun observeByUser(userId: Int): Flow<List<OrderWithDetails>>
 
   /** Pedido activo para rastreo del cliente. */
-  @Transaction @Query("""SELECT * FROM orders WHERE userId = :userId AND status IN ('PENDING','PREPARING','READY')
+  @Transaction @Query("""SELECT * FROM orders WHERE userId = :userId AND status IN ('PENDING','BAKING','READY','ON_THE_WAY')
                            ORDER BY createdAt DESC LIMIT 1""")
   abstract fun observeActiveOrder(userId: Int): Flow<OrderWithDetails?>
 
@@ -74,4 +65,10 @@ abstract class OrderDao {
   @Query("SELECT * FROM orders WHERE isSynced = 0") abstract suspend fun getUnsynced(): List<OrderEntity>
   @Query("UPDATE orders SET firebaseId = :fid, isSynced = 1 WHERE id = :id") abstract suspend fun markSynced(id: Int, fid: String)
   @Query("SELECT * FROM orders WHERE firebaseId = :fid LIMIT 1") abstract suspend fun getByFirebaseId(fid: String): OrderEntity?
+
+  @Query("UPDATE orders SET orderNumber = :n WHERE id = :id") abstract suspend fun updateOrderNumber(id: Int, n: Int)
+  @Query("SELECT firebaseId FROM orders WHERE id = :id") abstract suspend fun firebaseIdOf(id: Int): String?
+  /** Bandeja del staff sin filtrar por fecha. */
+  @Transaction @Query("SELECT * FROM orders WHERE status IN (:statuses) ORDER BY createdAt ASC")
+  abstract fun observeAllByStatus(statuses: List<OrderStatus>): Flow<List<OrderWithDetails>>
 }

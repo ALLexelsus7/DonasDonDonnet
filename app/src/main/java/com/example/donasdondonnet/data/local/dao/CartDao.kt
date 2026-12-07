@@ -1,10 +1,6 @@
 package com.example.donasdondonnet.data.local.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
-import androidx.room.Transaction
+import androidx.room.*
 import com.example.donasdondonnet.data.local.entity.CartItemEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -42,4 +38,6 @@ abstract class CartDao {
   open suspend fun setQuantity(productId: Int, qty: Int) {
     if (qty <= 0) remove(productId) else upsert(CartItemEntity(productId, qty))
   }
+
+  @Query("SELECT * FROM cart_items") abstract fun observeItems(): Flow<List<CartItemEntity>>
 }

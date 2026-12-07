@@ -9,7 +9,7 @@ plugins {
 android {
     namespace = "com.example.donasdondonnet"
     compileSdk {
-        version = release(37)
+        version = release(37) { minorApiLevel = 2 }
     }
 
     defaultConfig {
@@ -86,7 +86,7 @@ dependencies {
     implementation(libs.play.services.location)
     implementation(libs.androidx.work.runtime.ktx)
 
-    // Media3 (ExoPlayer & Player UI)
+  // Media3 (ExoPlayer & Player UI)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.ui)
 
@@ -97,10 +97,11 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.google.mlkit.barcode.scanning)
 
-    // Firebase
+  // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.google.firebase.analytics)
 
     // .await() para Tasks de Firebase
     implementation(libs.kotlinx.coroutines.play.services)

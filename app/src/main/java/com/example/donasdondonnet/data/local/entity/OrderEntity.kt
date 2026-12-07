@@ -4,6 +4,8 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.example.donasdondonnet.domain.model.FulfillmentType
+import com.example.donasdondonnet.domain.model.OrderStatus
 
 @Entity(
   tableName = "orders",
@@ -16,7 +18,8 @@ import androidx.room.PrimaryKey
     Index("userId"),
     Index(value = ["couponId"], unique = true),
     Index("preparedBy"),
-    Index(value = ["businessDate", "orderNumber"], unique = true)
+    Index(value = ["businessDate", "orderNumber"], unique = true),
+    Index(value = ["couponId", "userId"]),
   ]
 )
 data class OrderEntity(

@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.room.TypeConverters
 import com.example.donasdondonnet.data.local.dao.CartDao
 import com.example.donasdondonnet.data.local.dao.CatalogDao
 import com.example.donasdondonnet.data.local.dao.CouponDao
@@ -13,22 +13,24 @@ import com.example.donasdondonnet.data.local.dao.LoyaltyDao
 import com.example.donasdondonnet.data.local.dao.OrderDao
 import com.example.donasdondonnet.data.local.dao.UserDao
 import com.example.donasdondonnet.data.local.entity.*
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 
 @Database(
   entities = [
+    // Bloque 1
     UserEntity::class, CategoryEntity::class, SeasonEntity::class, LoyaltySettingsEntity::class,
+    // Bloque 2
     CustomerProfileEntity::class, EmployeeProfileEntity::class, ProductEntity::class, ProductSeasonCrossRef::class,
+    // Bloque 3
     CouponEntity::class, OrderEntity::class, OrderItemEntity::class, OrderStatusHistoryEntity::class,
+    // Bloque 4
     RewardRedemptionEntity::class, LoyaltyTransactionEntity::class, EmployeeFreeClaimEntity::class,
+    // Extra solo local (carrito)
     CartItemEntity::class
   ],
   version = 1,
   exportSchema = true
 )
+@TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
   abstract fun userDao(): UserDao
   abstract fun catalogDao(): CatalogDao
@@ -42,23 +44,16 @@ abstract class AppDatabase : RoomDatabase() {
     const val NAME = "donas_don_donnet.db"
     @Volatile private var INSTANCE: AppDatabase? = null
 
+    /** Singleton. Hilt/Koin deben llamar a esta función (el seeder necesita la misma instancia). */
     fun getInstance(context: Context): AppDatabase =
-      INSTANCE ?: synchronized(this) { INSTANCE ?: build(context.applicationContext).also { INSTANCE = it } }
-
-    fun build(appContext: Context, seed: Boolean = true): AppDatabase {
-      val builder = Room.databaseBuilder(appContext, AppDatabase::class.java, NAME)
-        .fallbackToDestructiveMigration(dropAllTables = true) // solo desarrollo: reemplazar por Migrations al publicar
-      if (seed) {
-        builder.addCallback(object : Callback() {
-          override fun onCreate(db: SupportSQLiteDatabase) {
-            super.onCreate(db)
-            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-              DatabaseSeeder.seedIfEmpty(getInstance(appContext))
-            }
-          }
-        })
+      INSTANCE ?: synchronized(this) {
+        INSTANCE ?: build(context.applicationContext).also { INSTANCE = it }
       }
-      return builder.build()
-    }
+
+    private fun build(appContext: Context): AppDatabase =
+      Room.databaseBuilder(appContext, AppDatabase::class.java, NAME)
+        .addCallback(DatabaseSeeder { getInstance(appContext) })
+        .fallbackToDestructiveMigration(dropAllTables = true) // solo desarrollo
+        .build()
   }
 }

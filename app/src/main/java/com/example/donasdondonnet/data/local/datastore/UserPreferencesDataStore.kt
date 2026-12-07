@@ -8,13 +8,12 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.donasdondonnet.data.local.entity.UserRole
+import com.example.donasdondonnet.domain.model.ThemeMode
+import com.example.donasdondonnet.domain.model.UserRole
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
-
-enum class ThemeMode { LIGHT, DARK, AUTO }
 
 private val Context.donasDataStore: DataStore<Preferences> by preferencesDataStore(name = "donas_prefs")
 
@@ -23,6 +22,7 @@ data class SessionState(val userId: Int?, val firebaseUid: String?, val role: Us
 }
 
 class UserPreferencesDataStore(private val context: Context) {
+
   private object Keys {
     val CURRENT_USER_ID = intPreferencesKey("current_user_id")
     val FIREBASE_UID = stringPreferencesKey("firebase_uid")
@@ -43,7 +43,7 @@ class UserPreferencesDataStore(private val context: Context) {
   }
 
   val themeMode: Flow<ThemeMode> = data.map { p ->
-    p[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.AUTO
+    p[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.AUTO_LUX
   }
 
   val lastCatalogSync: Flow<Long> = data.map { it[Keys.LAST_CATALOG_SYNC] ?: 0L }

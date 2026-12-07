@@ -97,7 +97,7 @@ data class LoyaltyTransactionDto(
   val orderId: String? = null,
   val redemptionId: String? = null,
   val points: Int = 0,
-  val type: String = "EARN",
+  val type: String = "EARNED",
   val createdAt: Long = 0L
 )
 
